@@ -14,16 +14,692 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      appointments: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          customer_notes: string | null
+          end_at: string
+          id: string
+          internal_notes: string | null
+          occupied: unknown
+          professional_id: string
+          service_id: string
+          source: Database["public"]["Enums"]["appointment_source"]
+          start_at: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          updated_at: string
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          customer_notes?: string | null
+          end_at: string
+          id?: string
+          internal_notes?: string | null
+          occupied: unknown
+          professional_id: string
+          service_id: string
+          source?: Database["public"]["Enums"]["appointment_source"]
+          start_at: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          customer_notes?: string | null
+          end_at?: string
+          id?: string
+          internal_notes?: string | null
+          occupied?: unknown
+          professional_id?: string
+          service_id?: string
+          source?: Database["public"]["Enums"]["appointment_source"]
+          start_at?: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json
+        }
+        Relationships: []
+      }
+      availability_blocks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_at: string
+          id: string
+          professional_id: string
+          reason: string | null
+          start_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_at: string
+          id?: string
+          professional_id: string
+          reason?: string | null
+          start_at: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_at?: string
+          id?: string
+          professional_id?: string
+          reason?: string | null
+          start_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_blocks_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_settings: {
+        Row: {
+          address: string | null
+          booking_rules: Json
+          business_name: string
+          created_at: string
+          holidays: string[]
+          id: string
+          logo_url: string | null
+          notification_settings: Json
+          opening_rules: Json
+          phone: string | null
+          singleton: boolean
+          timezone: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          address?: string | null
+          booking_rules?: Json
+          business_name?: string
+          created_at?: string
+          holidays?: string[]
+          id?: string
+          logo_url?: string | null
+          notification_settings?: Json
+          opening_rules?: Json
+          phone?: string | null
+          singleton?: boolean
+          timezone?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          booking_rules?: Json
+          business_name?: string
+          created_at?: string
+          holidays?: string[]
+          id?: string
+          logo_url?: string | null
+          notification_settings?: Json
+          opening_rules?: Json
+          phone?: string | null
+          singleton?: boolean
+          timezone?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      customers: {
+        Row: {
+          active: boolean
+          consent_at: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          marketing_consent: boolean
+          notes: string | null
+          phone_e164: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          consent_at?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          marketing_consent?: boolean
+          notes?: string | null
+          phone_e164: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          consent_at?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          marketing_consent?: boolean
+          notes?: string | null
+          phone_e164?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_jobs: {
+        Row: {
+          appointment_id: string
+          attempts: number
+          created_at: string
+          id: string
+          idempotency_key: string
+          last_error: string | null
+          notification_type: string
+          scheduled_at: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          last_error?: string | null
+          notification_type: string
+          scheduled_at: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          attempts?: number
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          last_error?: string | null
+          notification_type?: string
+          scheduled_at?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_jobs_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_services: {
+        Row: {
+          professional_id: string
+          service_id: string
+        }
+        Insert: {
+          professional_id: string
+          service_id: string
+        }
+        Update: {
+          professional_id?: string
+          service_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_services_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_services_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professionals: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          photo_url: string | null
+          profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name: string
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professionals_profile_fk"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          professional_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id: string
+          professional_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          professional_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          active: boolean
+          buffer_after_minutes: number
+          buffer_before_minutes: number
+          created_at: string
+          description: string | null
+          duration_minutes: number
+          id: string
+          name: string
+          price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          buffer_after_minutes?: number
+          buffer_before_minutes?: number
+          created_at?: string
+          description?: string | null
+          duration_minutes: number
+          id?: string
+          name: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          buffer_after_minutes?: number
+          buffer_before_minutes?: number
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          name?: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_conversations: {
+        Row: {
+          context: Json
+          created_at: string
+          customer_id: string | null
+          expires_at: string | null
+          id: string
+          is_test: boolean
+          last_inbound_at: string | null
+          last_message_at: string | null
+          phone_e164: string
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          context?: Json
+          created_at?: string
+          customer_id?: string | null
+          expires_at?: string | null
+          id?: string
+          is_test?: boolean
+          last_inbound_at?: string | null
+          last_message_at?: string | null
+          phone_e164: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          context?: Json
+          created_at?: string
+          customer_id?: string | null
+          expires_at?: string | null
+          id?: string
+          is_test?: boolean
+          last_inbound_at?: string | null
+          last_message_at?: string | null
+          phone_e164?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_conversations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_messages: {
+        Row: {
+          content_summary: string | null
+          conversation_id: string | null
+          created_at: string
+          delivery_status: string
+          direction: string
+          error_code: string | null
+          id: string
+          is_test: boolean
+          message_type: string
+          provider_message_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          content_summary?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          delivery_status?: string
+          direction: string
+          error_code?: string | null
+          id?: string
+          is_test?: boolean
+          message_type?: string
+          provider_message_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          content_summary?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          delivery_status?: string
+          direction?: string
+          error_code?: string | null
+          id?: string
+          is_test?: boolean
+          message_type?: string
+          provider_message_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_webhook_events: {
+        Row: {
+          attempts: number
+          delivery_id: string
+          event: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+        }
+        Insert: {
+          attempts?: number
+          delivery_id: string
+          event: string
+          id?: string
+          payload: Json
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Update: {
+          attempts?: number
+          delivery_id?: string
+          event?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
+      working_hours: {
+        Row: {
+          active: boolean
+          break_end: string | null
+          break_start: string | null
+          end_time: string
+          id: string
+          professional_id: string
+          start_time: string
+          weekday: number
+        }
+        Insert: {
+          active?: boolean
+          break_end?: string | null
+          break_start?: string | null
+          end_time: string
+          id?: string
+          professional_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          active?: boolean
+          break_end?: string | null
+          break_start?: string | null
+          end_time?: string
+          id?: string
+          professional_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "working_hours_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      book_appointment: {
+        Args: {
+          _customer: string
+          _customer_notes?: string
+          _internal_notes?: string
+          _professional: string
+          _service: string
+          _source?: Database["public"]["Enums"]["appointment_source"]
+          _start: string
+          _status?: Database["public"]["Enums"]["appointment_status"]
+        }
+        Returns: Json
+      }
+      check_slot: {
+        Args: {
+          _ignore?: string
+          _professional: string
+          _service: string
+          _start: string
+        }
+        Returns: string
+      }
+      current_professional_id: { Args: never; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      reschedule_appointment: {
+        Args: { _id: string; _start: string }
+        Returns: Json
+      }
+      set_appointment_status: {
+        Args: {
+          _id: string
+          _reason?: string
+          _status: Database["public"]["Enums"]["appointment_status"]
+        }
+        Returns: Json
+      }
+      slot_allowed_for_caller: {
+        Args: { _professional: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "professional"
+      appointment_source: "admin" | "whatsapp"
+      appointment_status:
+        | "pending"
+        | "confirmed"
+        | "cancelled"
+        | "completed"
+        | "no_show"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +826,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "professional"],
+      appointment_source: ["admin", "whatsapp"],
+      appointment_status: [
+        "pending",
+        "confirmed",
+        "cancelled",
+        "completed",
+        "no_show",
+      ],
+    },
   },
 } as const
