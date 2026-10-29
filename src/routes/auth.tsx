@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +29,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,7 +88,7 @@ function AuthPage() {
           {mode !== "forgot" && (
             <div className="space-y-2"><Label htmlFor="password">Senha</Label><Input id="password" type="password" autoComplete={mode === "first" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
           )}
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "forgot" ? "Enviar link" : mode === "first" ? "Criar conta" : "Entrar"}</Button>
+          <Button type="submit" className="w-full" disabled={busy || !ready}>{busy ? "Aguarde…" : mode === "forgot" ? "Enviar link" : mode === "first" ? "Criar conta" : "Entrar"}</Button>
           <div className="flex justify-between text-sm">
             {mode === "login" ? (
               <>
