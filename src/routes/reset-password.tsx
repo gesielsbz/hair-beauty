@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ export const Route = createFileRoute("/reset-password")({
 function Reset() {
   const [pw, setPw] = useState("");
   const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (pw.length < 8) return toast.error("A senha deve ter ao menos 8 caracteres.");
@@ -34,7 +36,7 @@ function Reset() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4">
         <h1 className="text-4xl">Nova senha</h1>
         <div className="space-y-2"><Label htmlFor="pw">Nova senha</Label><Input id="pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
-        <Button type="submit" className="w-full">Salvar</Button>
+        <Button type="submit" className="w-full" disabled={!ready}>Salvar</Button>
       </form>
     </div>
   );
