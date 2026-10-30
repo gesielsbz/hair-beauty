@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_bootstrap: {
+        Row: {
+          claimed_at: string
+          claimed_by: string
+          singleton: boolean
+        }
+        Insert: {
+          claimed_at?: string
+          claimed_by: string
+          singleton?: boolean
+        }
+        Update: {
+          claimed_at?: string
+          claimed_by?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           cancellation_reason: string | null
@@ -643,6 +661,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      appointment_contacts: {
+        Args: { _ids: string[] }
+        Returns: {
+          full_name: string
+          id: string
+          phone_e164: string
+        }[]
+      }
       book_appointment: {
         Args: {
           _customer: string
@@ -673,10 +699,30 @@ export type Database = {
         }
         Returns: boolean
       }
+      initial_access_available: { Args: never; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      manage_staff_access: {
+        Args: {
+          _active: boolean
+          _creating?: boolean
+          _full_name?: string
+          _id: string
+          _professional: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
       reschedule_appointment: {
         Args: { _id: string; _start: string }
         Returns: Json
+      }
+      search_booking_customers: {
+        Args: { _query: string }
+        Returns: {
+          full_name: string
+          id: string
+          phone_e164: string
+        }[]
       }
       set_appointment_status: {
         Args: {

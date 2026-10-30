@@ -11,6 +11,8 @@
 
 ## Project rules
 - Booking validity is enforced in Postgres (`book_appointment`/`reschedule_appointment`/`set_appointment_status` + exclusion constraint); `src/lib/availability.ts` mirrors `check_slot` for slot listing only — keep both in sync.
-- Roles live in `user_roles` (never on profiles); first signup becomes admin via trigger, later accounts only via admin server functions.
+- Roles live in `user_roles`; a durable singleton claim and serialized Auth trigger close initial setup permanently, and subsequent accounts require server-controlled provisioning metadata to prevent public signup and bootstrap races.
+- Active access is enforced by database role helpers; staff edits use the authenticated `manage_staff_access` transaction, and Auth creation compensates only its newly created account on failure to avoid partial roles, links or audit records.
+- Professionals cannot read customer rows directly; scoped contact RPCs return only names and masked phones for their own appointments to protect sensitive customer fields at the data boundary.
 - WhatsApp goes through the Lovable connector gateway; inbound webhooks are stored in `whatsapp_webhook_events` before processing. Test mode never contacts Meta.
 - tsconfig strict extras (exactOptionalPropertyTypes, noUncheckedIndexedAccess, noPropertyAccessFromIndexSignature, noImplicitReturns) are disabled to keep Supabase JSON handling readable.

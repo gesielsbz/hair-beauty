@@ -37,12 +37,15 @@ export const useAppointments = (fromIso: string, toIso: string, professionalId?:
     queryFn: async () => {
       let q = supabase
         .from("appointments")
-        .select("*, customers(full_name, phone_e164), services(name, duration_minutes, price_cents), professionals(full_name)")
+        .select("*, services(name, duration_minutes, price_cents), professionals(full_name)")
         .gte("start_at", fromIso).lt("start_at", toIso).order("start_at");
       if (professionalId) q = q.eq("professional_id", professionalId);
       const { data, error } = await q;
       if (error) throw error;
-      return data;
+      if (!data.length) return [];
+      const contacts = await supabase.rpc("appointment_contacts", { _ids: data.map((a) => a.id) });
+      if (contacts.error) throw contacts.error;
+      return data.map((a) => ({ ...a, customers: contacts.data.find((c) => c.id === a.customer_id) ?? null }));
     },
   });
 

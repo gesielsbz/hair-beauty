@@ -2,11 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizePhone } from "@/lib/phone";
+import { assertActiveAdmin, provisionStaffAccount } from "@/lib/staff-access";
 
-async function assertAdmin(ctx: { supabase: { rpc: (...a: never[]) => unknown }; userId: string }) {
-  const { data } = await (ctx.supabase as never as { rpc: (n: string, a: object) => Promise<{ data: boolean }> }).rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
-  if (!data) throw new Error("Acesso restrito ao administrador.");
-}
+const assertAdmin = assertActiveAdmin;
 
 export const createStaffUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -15,40 +13,35 @@ export const createStaffUser = createServerFn({ method: "POST" })
     role: z.enum(["admin", "professional"]), professional_id: z.string().uuid().nullable(),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const created = await supabaseAdmin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true, user_metadata: { full_name: data.full_name } });
-    if (created.error || !created.data.user) throw new Error(created.error?.message.includes("already") ? "E-mail já cadastrado." : "Não foi possível criar o usuário.");
-    const uid = created.data.user.id;
-    await supabaseAdmin.from("profiles").update({ full_name: data.full_name, professional_id: data.professional_id }).eq("id", uid);
-    await supabaseAdmin.from("user_roles").upsert({ user_id: uid, role: data.role }, { onConflict: "user_id,role" });
-    if (data.professional_id) await supabaseAdmin.from("professionals").update({ profile_id: uid }).eq("id", data.professional_id);
-    await supabaseAdmin.from("audit_logs").insert({ actor_user_id: context.userId, action: "user.create", entity_type: "profile", entity_id: uid, metadata: { role: data.role } });
-    return { ok: true };
+    return provisionStaffAccount(supabaseAdmin.auth.admin, context.supabase, data);
   });
 
 export const updateStaffUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), active: z.boolean(), role: z.enum(["admin", "professional"]), professional_id: z.string().uuid().nullable() }).parse(i))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     if (data.id === context.userId && (!data.active || data.role !== "admin")) throw new Error("Você não pode remover seu próprio acesso de administrador.");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("profiles").update({ active: data.active, professional_id: data.professional_id }).eq("id", data.id);
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", data.id);
-    await supabaseAdmin.from("user_roles").insert({ user_id: data.id, role: data.role });
-    await supabaseAdmin.from("audit_logs").insert({ actor_user_id: context.userId, action: "user.update", entity_type: "profile", entity_id: data.id, metadata: { role: data.role, active: data.active } });
+    const { data: saved, error } = await context.supabase.rpc("manage_staff_access", {
+      _id: data.id, _active: data.active, _role: data.role, _professional: data.professional_id,
+    });
+    if (error || !saved) throw new Error(error?.message ?? "Não foi possível atualizar o acesso.");
     return { ok: true };
   });
 
 export const listStaff = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: profiles }, { data: roles }, users] = await Promise.all([
-      supabaseAdmin.from("profiles").select("*"), supabaseAdmin.from("user_roles").select("*"), supabaseAdmin.auth.admin.listUsers({ perPage: 200 }),
+    const [profileResult, roleResult, users] = await Promise.all([
+      context.supabase.from("profiles").select("*"), context.supabase.from("user_roles").select("*"), supabaseAdmin.auth.admin.listUsers({ perPage: 200 }),
     ]);
+    if (profileResult.error || roleResult.error || users.error) throw new Error("Não foi possível consultar a equipe.");
+    const profiles = profileResult.data;
+    const roles = roleResult.data;
     return (profiles ?? []).map((p) => ({
       ...p, email: users.data.users.find((u) => u.id === p.id)?.email ?? "", role: roles?.find((r) => r.user_id === p.id)?.role ?? null,
     }));
@@ -59,7 +52,7 @@ export const simulateWhatsApp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ phone: z.string().min(8).max(20), text: z.string().min(1).max(500) }).parse(i))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     const phone = normalizePhone(data.phone);
     if (!phone) throw new Error("Telefone inválido.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -71,14 +64,14 @@ export const simulateWhatsApp = createServerFn({ method: "POST" })
 export const whatsappStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     return { connected: !!process.env["WHATSAPP_API_KEY"] && !!process.env["LOVABLE_API_KEY"] };
   });
 
 export const runRemindersNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as never);
+    await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { processReminders } = await import("@/lib/whatsapp/reminders.server");
     return processReminders(supabaseAdmin);
