@@ -15,6 +15,13 @@
       "when": 1793234750139,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793333640464,
+      "tag": "0002_permission_stage_access_and_atomic_staff",
+      "breakpoints": true
     }
   ]
 }
