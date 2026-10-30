@@ -14,11 +14,13 @@ import { getSlots, suggestAlternatives } from "@/lib/slots";
 import { REASON_LABEL } from "@/lib/availability";
 import { fmtDate, zonedToUtc, brl } from "@/lib/tz";
 import { normalizePhone } from "@/lib/phone";
+import { useMe } from "@/hooks/use-me";
 
 export interface NewApptPreset { date: string; time?: string; professionalId?: string }
 
 export function AppointmentDialog({ open, onOpenChange, preset, lockProfessional }: { open: boolean; onOpenChange: (v: boolean) => void; preset: NewApptPreset; lockProfessional?: string | null }) {
   const qc = useQueryClient();
+  const { data: me } = useMe();
   const services = useServices();
   const [serviceId, setServiceId] = useState("");
   const [proId, setProId] = useState(preset.professionalId ?? lockProfessional ?? "");
@@ -39,10 +41,8 @@ export function AppointmentDialog({ open, onOpenChange, preset, lockProfessional
     queryKey: ["customer-search", customerQ],
     enabled: open && customerQ.length >= 2,
     queryFn: async () => {
-      const q = customerQ.replace(/[%,]/g, "");
-      const digits = q.replace(/\D/g, "");
-      const { data } = await supabase.from("customers").select("id, full_name, phone_e164").eq("active", true)
-        .or(digits.length >= 3 ? `full_name.ilike.%${q}%,phone_e164.ilike.%${digits}%` : `full_name.ilike.%${q}%`).limit(8);
+      const { data, error } = await supabase.rpc("search_booking_customers", { _query: customerQ.replace(/[%,]/g, "") });
+      if (error) throw error;
       return data ?? [];
     },
   });
@@ -59,9 +59,11 @@ export function AppointmentDialog({ open, onOpenChange, preset, lockProfessional
     try {
       let cid = customerId;
       if (!cid) {
+        if (!me?.isAdmin) throw new Error("Selecione um cliente da sua agenda. Novos clientes são cadastrados pelo administrador.");
         const phone = normalizePhone(newCust.phone);
         if (newCust.name.trim().length < 2 || !phone) throw new Error("Selecione um cliente ou informe nome e telefone válidos.");
         const existing = await supabase.from("customers").select("id").eq("phone_e164", phone).maybeSingle();
+        if (existing.error) throw existing.error;
         if (existing.data) cid = existing.data.id;
         else {
           const ins = await supabase.from("customers").insert({ full_name: newCust.name.trim(), phone_e164: phone }).select("id").single();
@@ -106,10 +108,10 @@ export function AppointmentDialog({ open, onOpenChange, preset, lockProfessional
                 {(customers.data ?? []).map((c) => (
                   <button key={c.id} type="button" onClick={() => setCustomerId(c.id)} className="block w-full rounded px-2 py-1 text-left text-sm hover:bg-muted">{c.full_name} · {c.phone_e164}</button>
                 ))}
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                {me?.isAdmin && <div className="grid grid-cols-2 gap-2 pt-1">
                   <Input aria-label="Nome do novo cliente" placeholder="Ou novo: nome" value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} />
                   <Input aria-label="Telefone do novo cliente" placeholder="(11) 91234-5678" value={newCust.phone} onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })} />
-                </div>
+                </div>}
               </>
             )}
           </div>

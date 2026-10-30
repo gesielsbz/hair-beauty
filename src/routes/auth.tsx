@@ -30,7 +30,11 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const [initialAvailable, setInitialAvailable] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    supabase.rpc("initial_access_available").then(({ data, error }) => setInitialAvailable(!error && data === true));
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,6 +47,8 @@ function AuthPage() {
         toast.success("Se o e-mail existir, enviamos um link para redefinir a senha.");
         setMode("login");
       } else if (mode === "first") {
+        const available = await supabase.rpc("initial_access_available");
+        if (available.error || !available.data) throw new Error("Primeiro acesso encerrado. Solicite uma conta ao administrador.");
         if (password.length < 8) return toast.error("A senha deve ter ao menos 8 caracteres.");
         const { data, error } = await supabase.auth.signUp({
           email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
@@ -92,11 +98,11 @@ function AuthPage() {
           <div className="flex justify-between text-sm">
             {mode === "login" ? (
               <>
-                <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setMode("forgot")}>Esqueci a senha</button>
-                <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setMode("first")}>Primeiro acesso</button>
+                <Button variant="link" type="button" className="h-auto p-0 text-muted-foreground" onClick={() => setMode("forgot")}>Esqueci a senha</Button>
+                {initialAvailable && <Button variant="link" type="button" className="h-auto p-0 text-muted-foreground" onClick={() => setMode("first")}>Primeiro acesso</Button>}
               </>
             ) : (
-              <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setMode("login")}>Voltar ao login</button>
+              <Button variant="link" type="button" className="h-auto p-0 text-muted-foreground" onClick={() => setMode("login")}>Voltar ao login</Button>
             )}
           </div>
         </form>
