@@ -1,0 +1,9 @@
+# Etapa autorizada: permissões
+- [ ] Fechar configuração inicial com disputa segura de primeiro administrador.
+- [ ] Negar acesso a contas inativas e sem papel no banco e no servidor.
+- [ ] Tornar alterações de usuários, papéis, vínculos e auditoria atômicas; compensar criação de conta se falhar.
+- [ ] Restringir profissionais à própria agenda e aos dados necessários dos clientes.
+- [ ] Executar testes reproduzíveis e verificar painel autenticado usando apenas registros temporários.
+- [ ] Relatar resultado e aguardar aprovação antes da etapa 2.
+
+Fora desta etapa: regras de horários/cancelamento, processamento WhatsApp, lembretes e publicação.
