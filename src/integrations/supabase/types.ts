@@ -701,6 +701,10 @@ export type Database = {
       }
       initial_access_available: { Args: never; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      lock_professional_agenda: {
+        Args: { _professional: string }
+        Returns: undefined
+      }
       manage_staff_access: {
         Args: {
           _active: boolean

@@ -22,6 +22,20 @@
       "when": 1793333640464,
       "tag": "0002_permission_stage_access_and_atomic_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793650293122,
+      "tag": "0003_booking_concurrency_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793650313245,
+      "tag": "0004_agenda_lock_trigger_definer",
+      "breakpoints": true
     }
   ]
 }
