@@ -8,7 +8,7 @@ q() { psql -qAt -v ON_ERROR_STOP=1 -c "$CLAIMS $1"; }
 pass=0; fail=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1 ($2)"; pass=$((pass+1)); else echo "FAIL $1: esperado $3, obtido $2"; fail=$((fail+1)); fi; }
 
-DAY=$(psql -qAt -c "select d::date from generate_series(current_date+3, current_date+20, '1 day') d where extract(dow from d) between 2 and 5 and not d::date = any((select holidays from business_settings limit 1)) limit 1")
+DAY=$(psql -qAt -c "select d::date from generate_series(current_date+3, current_date+20, '1 day') d where extract(dow from d) between 2 and 5 and not (d::date = any((select holidays from business_settings limit 1)::date[])) limit 1")
 WD=$(psql -qAt -c "select extract(dow from date '$DAY')::int")
 TZ=$(psql -qAt -c "select timezone from business_settings limit 1")
 at() { echo "(timestamp '$DAY $1' at time zone '$TZ')"; }
@@ -63,14 +63,5 @@ check "cancelamento libera horário" "$(book 15:00)" true
 o=$(psql -qAt -c "select count(*) from appointments a join appointments b on a.id<b.id and a.professional_id=b.professional_id and a.occupied && b.occupied where a.status in ('pending','confirmed') and b.status in ('pending','confirmed') and a.professional_id in ('$PRO','$PRO2')")
 check "sobreposições ativas no banco" "$o" 0
 
-# cleanup
-q "delete from notification_jobs where appointment_id in (select id from appointments where professional_id in ('$PRO','$PRO2'));
-   delete from audit_logs where entity_id in (select id from appointments where professional_id in ('$PRO','$PRO2'));
-   delete from appointments where professional_id in ('$PRO','$PRO2');
-   delete from availability_blocks where professional_id in ('$PRO','$PRO2');
-   delete from working_hours where professional_id in ('$PRO','$PRO2');
-   delete from professional_services where professional_id in ('$PRO','$PRO2');
-   delete from professionals where id in ('$PRO','$PRO2'); delete from services where id='$SVC'; delete from customers where id='$CUS';" >/dev/null
-left=$(psql -qAt -c "select count(*) from professionals where full_name like 'ZZTEST-%'")
-echo "Limpeza: $left registros de teste restantes"
+echo "Limpeza pendente (executar como serviço): professionals com nome ZZTEST-%"
 echo "Resultado: $pass passaram, $fail falharam"; [ "$fail" = 0 ]
