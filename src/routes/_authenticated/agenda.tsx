@@ -210,7 +210,7 @@ function DetailDialog({ appt, onClose, isAdmin }: { appt: Appt | null; onClose: 
           <dt className="text-muted-foreground">Serviço</dt><dd className="col-span-2">{appt.services?.name} ({appt.services?.duration_minutes} min)</dd>
           <dt className="text-muted-foreground">Profissional</dt><dd className="col-span-2">{appt.professionals?.full_name}</dd>
           <dt className="text-muted-foreground">Telefone</dt><dd className="col-span-2">{appt.customers?.phone_e164 ? (isAdmin ? formatPhone(appt.customers.phone_e164) : maskPhone(appt.customers.phone_e164)) : "—"}</dd>
-          <dt className="text-muted-foreground">Status</dt><dd className="col-span-2">{STATUS_LABEL[appt.status]} · origem {appt.source === "whatsapp" ? "WhatsApp" : "painel"}</dd>
+          <dt className="text-muted-foreground">Status</dt><dd className="col-span-2">{STATUS_LABEL[appt.status]} · origem {appt.source === "whatsapp" ? "WhatsApp" : appt.source === "online" ? "página online" : "painel"}</dd>
           {appt.internal_notes && <><dt className="text-muted-foreground">Obs.</dt><dd className="col-span-2">{appt.internal_notes}</dd></>}
           {appt.cancellation_reason && <><dt className="text-muted-foreground">Motivo</dt><dd className="col-span-2">{appt.cancellation_reason}</dd></>}
         </dl>
