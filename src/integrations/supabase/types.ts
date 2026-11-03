@@ -743,7 +743,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "professional"
-      appointment_source: "admin" | "whatsapp"
+      appointment_source: "admin" | "whatsapp" | "online"
       appointment_status:
         | "pending"
         | "confirmed"
@@ -878,7 +878,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "professional"],
-      appointment_source: ["admin", "whatsapp"],
+      appointment_source: ["admin", "whatsapp", "online"],
       appointment_status: [
         "pending",
         "confirmed",
