@@ -99,11 +99,11 @@ function BookingPage() {
         <div className="h-44 w-full overflow-hidden bg-foreground">
           {p.cover_url && <img src={p.cover_url} alt="" className="h-full w-full object-cover opacity-80" />}
         </div>
-        <div className="-mt-10 flex items-end gap-4 px-5">
+        <div className="-mt-10 px-5">
           <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-primary text-3xl text-primary-foreground">
             {p.photo_url ? <img src={p.photo_url} alt={p.name} className="h-full w-full object-cover" /> : p.name[0]}
           </span>
-          <div className="pb-1"><h1 className="font-display text-3xl leading-tight">{p.name}</h1>
+          <div className="pt-3"><h1 className="font-display text-3xl leading-tight">{p.name}</h1>
             {page.business?.name && <p className="text-sm text-muted-foreground">{page.business.name}</p>}</div>
         </div>
         {p.bio && <p className="px-5 pt-3 text-sm text-muted-foreground">{p.bio}</p>}
