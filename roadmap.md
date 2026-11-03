@@ -6,4 +6,4 @@
 - [ ] Executar testes reproduzíveis e verificar painel autenticado usando apenas registros temporários.
 - [ ] Relatar resultado e aguardar aprovação antes da etapa 2.
 
-Fora desta etapa: regras de horários/cancelamento, processamento WhatsApp, lembretes e publicação.
+Fora desta etapa: regras de horários/cancelamento, processamento WhatsApp, lembretes e publicação.- [ ] Página pública de agendamento por profissional (modelo: pritweb link)

@@ -352,32 +352,44 @@ export type Database = {
       professionals: {
         Row: {
           active: boolean
+          bio: string | null
+          cover_url: string | null
           created_at: string
           full_name: string
           id: string
+          online_booking: boolean
           phone: string | null
           photo_url: string | null
           profile_id: string | null
+          slug: string | null
           updated_at: string
         }
         Insert: {
           active?: boolean
+          bio?: string | null
+          cover_url?: string | null
           created_at?: string
           full_name: string
           id?: string
+          online_booking?: boolean
           phone?: string | null
           photo_url?: string | null
           profile_id?: string | null
+          slug?: string | null
           updated_at?: string
         }
         Update: {
           active?: boolean
+          bio?: string | null
+          cover_url?: string | null
           created_at?: string
           full_name?: string
           id?: string
+          online_booking?: boolean
           phone?: string | null
           photo_url?: string | null
           profile_id?: string | null
+          slug?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -716,6 +728,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      public_available_slots: {
+        Args: { _date: string; _service: string; _slug: string }
+        Returns: string[]
+      }
+      public_book: {
+        Args: {
+          _name: string
+          _notes?: string
+          _phone: string
+          _service: string
+          _slug: string
+          _start: string
+        }
+        Returns: Json
+      }
+      public_professional_list: { Args: never; Returns: Json }
+      public_professional_page: { Args: { _slug: string }; Returns: Json }
       reschedule_appointment: {
         Args: { _id: string; _start: string }
         Returns: Json
@@ -740,10 +769,11 @@ export type Database = {
         Args: { _professional: string }
         Returns: boolean
       }
+      slugify: { Args: { _t: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "professional"
-      appointment_source: "admin" | "whatsapp"
+      appointment_source: "admin" | "whatsapp" | "online"
       appointment_status:
         | "pending"
         | "confirmed"
@@ -878,7 +908,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "professional"],
-      appointment_source: ["admin", "whatsapp"],
+      appointment_source: ["admin", "whatsapp", "online"],
       appointment_status: [
         "pending",
         "confirmed",

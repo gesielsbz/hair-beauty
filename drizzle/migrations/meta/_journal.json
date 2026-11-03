@@ -36,6 +36,20 @@
       "when": 1793650313245,
       "tag": "0004_agenda_lock_trigger_definer",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793682731295,
+      "tag": "0005_online_booking_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793682774036,
+      "tag": "0006_public_professional_booking",
+      "breakpoints": true
     }
   ]
 }
