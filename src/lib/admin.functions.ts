@@ -25,7 +25,7 @@ export const updateStaffUser = createServerFn({ method: "POST" })
     await assertAdmin(context);
     if (data.id === context.userId && (!data.active || data.role !== "admin")) throw new Error("Você não pode remover seu próprio acesso de administrador.");
     const { data: saved, error } = await context.supabase.rpc("manage_staff_access", {
-      _id: data.id, _active: data.active, _role: data.role, _professional: data.professional_id,
+      _id: data.id, _active: data.active, _role: data.role, _professional: data.professional_id as string, // SQL accepts null (admin without professional link)
     });
     if (error || !saved) throw new Error(error?.message ?? "Não foi possível atualizar o acesso.");
     return { ok: true };

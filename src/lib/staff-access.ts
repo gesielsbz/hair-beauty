@@ -19,7 +19,7 @@ export async function provisionStaffAccount(admin: Client["auth"]["admin"], clie
   const id = created.data.user.id;
   try {
     const { data, error } = await client.rpc("manage_staff_access", {
-      _id: id, _active: true, _role: input.role, _professional: input.professional_id,
+      _id: id, _active: true, _role: input.role, _professional: input.professional_id as string, // SQL accepts null
       _full_name: input.full_name, _creating: true,
     });
     if (error || data !== true) throw new Error(error?.message ?? "Não foi possível conceder acesso.");
