@@ -43,7 +43,8 @@ function Profissionais() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2"><h2 className="truncate text-xl">{p.full_name}</h2>{!p.active && <Badge variant="outline">Inativo</Badge>}</div>
                 <div className="text-xs text-muted-foreground">{p.professional_services.length} serviço(s){p.phone ? " · " + formatPhone(p.phone) : ""}</div>
-                <Button size="sm" variant="outline" className="mt-2" onClick={() => setEdit(p)}>Gerenciar</Button>
+                <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setEdit(p)}>Gerenciar</Button>
+                  {p.slug && p.active && p.online_booking && <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/agendar/${p.slug}`); toast.success("Link da página copiado."); }}>Copiar link</Button>}</div>
               </div>
             </CardContent>
           </Card>
@@ -58,7 +59,7 @@ function Profissionais() {
 function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
   const qc = useQueryClient();
   const services = useServices();
-  const [f, setF] = useState({ full_name: p.full_name ?? "", phone: p.phone ? formatPhone(p.phone) : "", photo_url: p.photo_url ?? "", active: p.active ?? true });
+  const [f, setF] = useState({ full_name: p.full_name ?? "", phone: p.phone ? formatPhone(p.phone) : "", photo_url: p.photo_url ?? "", active: p.active ?? true, bio: p.bio ?? "", cover_url: p.cover_url ?? "", online_booking: p.online_booking ?? true, slug: p.slug ?? "" });
   const [linked, setLinked] = useState<string[]>((p.professional_services ?? []).map((x) => x.service_id));
   const [id, setId] = useState(p.id);
 
@@ -67,7 +68,8 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
     const phone = f.phone ? normalizePhone(f.phone) : null;
     if (f.phone && !phone) return toast.error("Telefone inválido.");
     if (f.photo_url && !/^https:\/\//.test(f.photo_url)) return toast.error("A foto deve ser um endereço https.");
-    const row = { full_name: f.full_name.trim(), phone, photo_url: f.photo_url || null, active: f.active };
+    if (f.cover_url && !/^https:\/\//.test(f.cover_url)) return toast.error("A capa deve ser um endereço https.");
+    const row = { full_name: f.full_name.trim(), phone, photo_url: f.photo_url || null, active: f.active, bio: f.bio.trim() || null, cover_url: f.cover_url || null, online_booking: f.online_booking, ...(f.slug.trim() ? { slug: f.slug.trim() } : {}) };
     const res = id ? await supabase.from("professionals").update(row).eq("id", id).select("id").single() : await supabase.from("professionals").insert(row).select("id").single();
     if (res.error) return toast.error("Não foi possível salvar.");
     const pid = res.data.id;
@@ -91,6 +93,10 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
             <div className="space-y-1"><Label htmlFor="pn">Nome</Label><Input id="pn" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="pp">Telefone (opcional)</Label><Input id="pp" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="pf">Foto — endereço da imagem (opcional)</Label><Input id="pf" value={f.photo_url} onChange={(e) => setF({ ...f, photo_url: e.target.value })} placeholder="https://…" /></div>
+            <div className="space-y-1"><Label htmlFor="pc">Capa da página — endereço da imagem (opcional)</Label><Input id="pc" value={f.cover_url} onChange={(e) => setF({ ...f, cover_url: e.target.value })} placeholder="https://…" /></div>
+            <div className="space-y-1"><Label htmlFor="pb">Apresentação na página (opcional)</Label><Input id="pb" maxLength={600} value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="ps">Endereço da página: /agendar/…</Label><Input id="ps" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} placeholder="gerado pelo nome" /></div>
+            <label className="flex items-center gap-2 text-sm"><Switch checked={f.online_booking} onCheckedChange={(v) => setF({ ...f, online_booking: v })} /> Aceita agendamento online</label>
             <fieldset className="space-y-1"><legend className="text-sm font-medium">Serviços oferecidos</legend>
               {(services.data ?? []).map((s) => (
                 <label key={s.id} className="flex items-center gap-2 text-sm"><Checkbox checked={linked.includes(s.id)} onCheckedChange={(v) => setLinked(v ? [...linked, s.id] : linked.filter((x) => x !== s.id))} /> {s.name}</label>

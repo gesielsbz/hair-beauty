@@ -23,6 +23,8 @@ import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authentic
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
+import { Route as AgendarIndexRouteImport } from './routes/agendar.index'
+import { Route as AgendarSlugRouteImport } from './routes/agendar.$slug'
 import { Route as ApiPublicJobsSendRemindersRouteImport } from './routes/api/public/jobs/send-reminders'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
@@ -97,6 +99,16 @@ const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({
   path: '/whatsapp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AgendarIndexRoute = AgendarIndexRouteImport.update({
+  id: '/agendar/',
+  path: '/agendar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendarSlugRoute = AgendarSlugRouteImport.update({
+  id: '/agendar/$slug',
+  path: '/agendar/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsSendRemindersRoute =
   ApiPublicJobsSendRemindersRouteImport.update({
     id: '/api/public/jobs/send-reminders',
@@ -124,6 +136,8 @@ export interface FileRoutesByFullPath {
   '/servicos': typeof AuthenticatedServicosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/agendar/$slug': typeof AgendarSlugRoute
+  '/agendar/': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -141,6 +155,8 @@ export interface FileRoutesByTo {
   '/servicos': typeof AuthenticatedServicosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/agendar/$slug': typeof AgendarSlugRoute
+  '/agendar': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -160,6 +176,8 @@ export interface FileRoutesById {
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/agendar/$slug': typeof AgendarSlugRoute
+  '/agendar/': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -179,6 +197,8 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/usuarios'
     | '/whatsapp'
+    | '/agendar/$slug'
+    | '/agendar/'
     | '/api/public/jobs/send-reminders'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -196,6 +216,8 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/usuarios'
     | '/whatsapp'
+    | '/agendar/$slug'
+    | '/agendar'
     | '/api/public/jobs/send-reminders'
     | '/api/public/whatsapp/webhook'
   id:
@@ -214,6 +236,8 @@ export interface FileRouteTypes {
     | '/_authenticated/servicos'
     | '/_authenticated/usuarios'
     | '/_authenticated/whatsapp'
+    | '/agendar/$slug'
+    | '/agendar/'
     | '/api/public/jobs/send-reminders'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
@@ -224,6 +248,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  AgendarSlugRoute: typeof AgendarSlugRoute
+  AgendarIndexRoute: typeof AgendarIndexRoute
   ApiPublicJobsSendRemindersRoute: typeof ApiPublicJobsSendRemindersRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
@@ -328,6 +354,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/agendar/': {
+      id: '/agendar/'
+      path: '/agendar'
+      fullPath: '/agendar/'
+      preLoaderRoute: typeof AgendarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agendar/$slug': {
+      id: '/agendar/$slug'
+      path: '/agendar/$slug'
+      fullPath: '/agendar/$slug'
+      preLoaderRoute: typeof AgendarSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/send-reminders': {
       id: '/api/public/jobs/send-reminders'
       path: '/api/public/jobs/send-reminders'
@@ -378,6 +418,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  AgendarSlugRoute: AgendarSlugRoute,
+  AgendarIndexRoute: AgendarIndexRoute,
   ApiPublicJobsSendRemindersRoute: ApiPublicJobsSendRemindersRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }

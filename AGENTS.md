@@ -17,3 +17,4 @@
 - WhatsApp goes through the Lovable connector gateway; inbound webhooks are stored in `whatsapp_webhook_events` before processing. Test mode never contacts Meta.
 - tsconfig strict extras (exactOptionalPropertyTypes, noUncheckedIndexedAccess, noPropertyAccessFromIndexSignature, noImplicitReturns) are disabled to keep Supabase JSON handling readable.
 - Appointments are written only via book/reschedule/set_status RPCs (table writes revoked); a trigger derives end_at/occupied and every agenda writer takes `lock_professional_agenda`, so the exclusion constraint cannot be bypassed. Concurrency test: `bun ./scripts/booking-concurrency.ts` (then delete ZZTEST-* rows).
+- Customer self-booking goes through anon-granted security-definer RPCs (public_professional_page/list, public_available_slots, public_book) keyed by professionals.slug; they expose no customer data and create pending 'online' appointments under the shared agenda lock.
