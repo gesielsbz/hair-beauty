@@ -27,6 +27,7 @@ import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticat
 import { Route as AgendarIndexRouteImport } from './routes/agendar.index'
 import { Route as AgendarSlugRouteImport } from './routes/agendar.$slug'
 import { Route as ApiPublicJobsSendRemindersRouteImport } from './routes/api/public/jobs/send-reminders'
+import { Route as ApiPublicMediaIdRouteImport } from './routes/api/public/media/$id'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -121,6 +122,11 @@ const ApiPublicJobsSendRemindersRoute =
     path: '/api/public/jobs/send-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMediaIdRoute = ApiPublicMediaIdRouteImport.update({
+  id: '/api/public/media/$id',
+  path: '/api/public/media/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar/': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
+  '/api/public/media/$id': typeof ApiPublicMediaIdRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
+  '/api/public/media/$id': typeof ApiPublicMediaIdRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar/': typeof AgendarIndexRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
+  '/api/public/media/$id': typeof ApiPublicMediaIdRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/agendar/$slug'
     | '/agendar/'
     | '/api/public/jobs/send-reminders'
+    | '/api/public/media/$id'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/agendar/$slug'
     | '/agendar'
     | '/api/public/jobs/send-reminders'
+    | '/api/public/media/$id'
     | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/agendar/$slug'
     | '/agendar/'
     | '/api/public/jobs/send-reminders'
+    | '/api/public/media/$id'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   AgendarSlugRoute: typeof AgendarSlugRoute
   AgendarIndexRoute: typeof AgendarIndexRoute
   ApiPublicJobsSendRemindersRoute: typeof ApiPublicJobsSendRemindersRoute
+  ApiPublicMediaIdRoute: typeof ApiPublicMediaIdRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
@@ -394,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsSendRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media/$id': {
+      id: '/api/public/media/$id'
+      path: '/api/public/media/$id'
+      fullPath: '/api/public/media/$id'
+      preLoaderRoute: typeof ApiPublicMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -442,6 +462,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgendarSlugRoute: AgendarSlugRoute,
   AgendarIndexRoute: AgendarIndexRoute,
   ApiPublicJobsSendRemindersRoute: ApiPublicJobsSendRemindersRoute,
+  ApiPublicMediaIdRoute: ApiPublicMediaIdRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
