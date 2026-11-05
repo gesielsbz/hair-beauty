@@ -9,15 +9,17 @@ import { Button } from "@/components/ui/button";
 // Upload button for a professional's avatar or cover. Stores the file in the
 // private professional-media bucket, records it in professional_media and
 // reports the stable public URL (/api/public/media/<id>) through onChange.
-export function MediaUpload({ professionalId, kind, value, onChange, label }: {
+export function MediaUpload({ professionalId, kind, value, onChange, onBusyChange, label }: {
   professionalId: string;
   kind: MediaKind;
   value: string;
   onChange: (url: string) => void;
+  onBusyChange?: (busy: boolean) => void;
   label: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusyState] = useState(false);
+  const setBusy = (v: boolean) => { setBusyState(v); onBusyChange?.(v); };
 
   async function upload(files: FileList | null) {
     const file = files?.[0];

@@ -64,6 +64,7 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
   const [f, setF] = useState({ full_name: p.full_name ?? "", phone: p.phone ? formatPhone(p.phone) : "", photo_url: p.photo_url ?? "", active: p.active ?? true, bio: p.bio ?? "", cover_url: p.cover_url ?? "", online_booking: p.online_booking ?? true, slug: p.slug ?? "" });
   const [linked, setLinked] = useState<string[]>((p.professional_services ?? []).map((x) => x.service_id));
   const [id, setId] = useState(p.id);
+  const [mediaBusy, setMediaBusy] = useState(0);
 
   async function save() {
     if (f.full_name.trim().length < 2) return toast.error("Informe o nome.");
