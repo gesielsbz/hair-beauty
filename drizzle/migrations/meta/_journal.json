@@ -78,6 +78,13 @@
       "when": 1793854326139,
       "tag": "0010_restore_professionals_update_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793854575756,
+      "tag": "0011_allow_uploaded_media_urls",
+      "breakpoints": true
     }
   ]
 }
