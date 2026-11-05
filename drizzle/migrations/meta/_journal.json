@@ -64,6 +64,13 @@
       "when": 1793853168300,
       "tag": "0008_portfolio_explicit_anon_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793854194098,
+      "tag": "0009_professional_media_bucket",
+      "breakpoints": true
     }
   ]
 }
