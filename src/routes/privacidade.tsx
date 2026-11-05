@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacidade")({
-  head: () => ({ meta: [{ title: "Privacidade (LGPD) — AgendaPro" }, { name: "description", content: "Quais dados guardamos, por quê e por quanto tempo." }, { property: "og:title", content: "Privacidade (LGPD) — AgendaPro" }, { property: "og:description", content: "Quais dados guardamos, por quê e por quanto tempo." }] }),
+  head: () => ({ meta: [{ title: "Privacidade (LGPD) — AgendaPro" }, { name: "description", content: "Quais dados guardamos, por quê e por quanto tempo." }, { property: "og:title", content: "Privacidade (LGPD) — AgendaPro" }, { property: "og:description", content: "Quais dados guardamos, por quê e por quanto tempo." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => (
     <div className="mx-auto max-w-2xl space-y-4 p-6 md:p-12">
       <h1 className="text-4xl">Privacidade e proteção de dados</h1>

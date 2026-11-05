@@ -13,6 +13,7 @@ export const Route = createFileRoute("/reset-password")({
       { name: "description", content: "Defina uma nova senha de acesso ao AgendaPro." },
       { property: "og:title", content: "Redefinir senha — AgendaPro" },
       { property: "og:description", content: "Defina uma nova senha de acesso ao AgendaPro." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Reset,

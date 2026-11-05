@@ -17,9 +17,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProfessionals, useServices } from "@/lib/queries";
 import { WEEKDAYS, fmtDateTime, zonedToUtc } from "@/lib/tz";
 import { normalizePhone, formatPhone } from "@/lib/phone";
+import { PortfolioEditor } from "@/components/portfolio-editor";
 
 export const Route = createFileRoute("/_authenticated/profissionais")({
-  head: () => ({ meta: [{ title: "Profissionais — AgendaPro" }, { name: "description", content: "Equipe, jornadas e folgas." }, { property: "og:title", content: "Profissionais — AgendaPro" }, { property: "og:description", content: "Equipe, jornadas e folgas." }] }),
+  head: () => ({ meta: [{ title: "Profissionais — AgendaPro" }, { name: "description", content: "Equipe, jornadas e folgas." }, { property: "og:title", content: "Profissionais — AgendaPro" }, { property: "og:description", content: "Equipe, jornadas e folgas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Profissionais /></AdminOnly>,
 });
 
@@ -88,7 +89,7 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader><DialogTitle className="font-display text-2xl">{f.full_name || "Novo profissional"}</DialogTitle></DialogHeader>
         <Tabs defaultValue="dados">
-          <TabsList><TabsTrigger value="dados">Dados</TabsTrigger><TabsTrigger value="jornada" disabled={!id}>Jornada</TabsTrigger><TabsTrigger value="bloqueios" disabled={!id}>Folgas e bloqueios</TabsTrigger></TabsList>
+          <TabsList className="h-auto flex-wrap"><TabsTrigger value="dados">Dados</TabsTrigger><TabsTrigger value="jornada" disabled={!id}>Jornada</TabsTrigger><TabsTrigger value="bloqueios" disabled={!id}>Folgas e bloqueios</TabsTrigger><TabsTrigger value="portfolio" disabled={!id}>Portfólio</TabsTrigger></TabsList>
           <TabsContent value="dados" className="space-y-3">
             <div className="space-y-1"><Label htmlFor="pn">Nome</Label><Input id="pn" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="pp">Telefone (opcional)</Label><Input id="pp" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
@@ -107,6 +108,7 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
           </TabsContent>
           <TabsContent value="jornada">{id && <WorkingHours pid={id} />}</TabsContent>
           <TabsContent value="bloqueios">{id && <Blocks pid={id} />}</TabsContent>
+          <TabsContent value="portfolio">{id && <PortfolioEditor professionalId={id} />}</TabsContent>
         </Tabs>
       </DialogContent>
     </Dialog>

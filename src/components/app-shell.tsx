@@ -1,7 +1,7 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, CalendarDays, Users, Scissors, UserRound, Settings, BarChart3, MessageCircle, ShieldCheck, LogOut,
+  LayoutDashboard, CalendarDays, Users, Scissors, UserRound, Settings, BarChart3, MessageCircle, ShieldCheck, LogOut, Images,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/dashboard", label: "Início", icon: LayoutDashboard, admin: false, mobile: true },
   { to: "/agenda", label: "Agenda", icon: CalendarDays, admin: false, mobile: true },
+  { to: "/portfolio", label: "Portfólio", icon: Images, admin: false, mobile: true },
   { to: "/clientes", label: "Clientes", icon: Users, admin: true, mobile: true },
   { to: "/servicos", label: "Serviços", icon: Scissors, admin: true, mobile: false },
   { to: "/profissionais", label: "Profissionais", icon: UserRound, admin: true, mobile: false },

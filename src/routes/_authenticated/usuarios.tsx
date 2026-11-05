@@ -16,7 +16,7 @@ import { createStaffUser, listStaff, updateStaffUser } from "@/lib/admin.functio
 import { useProfessionals } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/usuarios")({
-  head: () => ({ meta: [{ title: "Usuários — AgendaPro" }, { name: "description", content: "Acesso da equipe e permissões." }, { property: "og:title", content: "Usuários — AgendaPro" }, { property: "og:description", content: "Acesso da equipe e permissões." }] }),
+  head: () => ({ meta: [{ title: "Usuários — AgendaPro" }, { name: "description", content: "Acesso da equipe e permissões." }, { property: "og:title", content: "Usuários — AgendaPro" }, { property: "og:description", content: "Acesso da equipe e permissões." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Usuarios /></AdminOnly>,
 });
 

@@ -50,6 +50,20 @@
       "when": 1793682774036,
       "tag": "0006_public_professional_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793853079809,
+      "tag": "0007_professional_portfolio",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793853168300,
+      "tag": "0008_portfolio_explicit_anon_privileges",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PortfolioGallery } from "@/components/portfolio-gallery";
 
 export const Route = createFileRoute("/agendar/$slug")({
   loader: async ({ params }) => {
@@ -70,13 +71,15 @@ function BookingPage() {
     queryKey: ["public-slots", slug, svc?.id, date],
     enabled: !!svc,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("public_available_slots", { _slug: slug, _service: svc!.id, _date: date });
+      if (!svc) return [];
+      const { data, error } = await supabase.rpc("public_available_slots", { _slug: slug, _service: svc.id, _date: date });
       if (error) throw error;
       return data ?? [];
     },
   });
 
   async function book() {
+    if (!svc || !time) return;
     setErr("");
     const phone = normalizePhone(form.phone);
     if (form.name.trim().length < 2) return setErr("Informe seu nome.");
@@ -84,13 +87,13 @@ function BookingPage() {
     if (!form.ok) return setErr("Aceite a política de privacidade para continuar.");
     setBusy(true);
     const { data, error } = await supabase.rpc("public_book", {
-      _slug: slug, _service: svc!.id, _start: zonedToUtc(date, time).toISOString(), _name: form.name.trim(), _phone: phone, _notes: form.notes.trim() || undefined,
+      _slug: slug, _service: svc.id, _start: zonedToUtc(date, time).toISOString(), _name: form.name.trim(), _phone: phone, _notes: form.notes.trim() || undefined,
     });
     setBusy(false);
     const res = data as { ok: boolean; reason?: string; start_at?: string } | null;
     if (error || !res) return setErr("Não foi possível reservar. Tente novamente.");
     if (!res.ok) { setErr(MSG[res.reason ?? ""] ?? "Horário indisponível."); setTime(""); slots.refetch(); return; }
-    setDone(res.start_at!);
+    if (res.start_at) setDone(res.start_at);
   }
 
   return (
@@ -162,7 +165,7 @@ function BookingPage() {
             <h2 className="text-lg font-semibold">Escolha o horário</h2>
             {slots.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Carregando horários…</p>
               : (slots.data ?? []).length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Sem horários livres neste dia. Tente outro dia.</p>
-              : <div className="mt-3 grid grid-cols-4 gap-2">{slots.data!.map((t) => (
+              : <div className="mt-3 grid grid-cols-4 gap-2">{(slots.data ?? []).map((t) => (
                   <Button key={t} type="button" variant={t === time ? "default" : "outline"} onClick={() => { setTime(t); setErr(""); }}>{t}</Button>
                 ))}</div>}
           </div>
@@ -181,6 +184,7 @@ function BookingPage() {
           {time && <Button className="w-full" size="lg" disabled={busy} onClick={book}>{busy ? "Reservando…" : `Agendar ${date.split("-").reverse().slice(0, 2).join("/")} às ${time}`}</Button>}
         </section>
       )}
+      {!svc && !done && <PortfolioGallery items={page.portfolio ?? []} name={p.name} />}
     </main>
   );
 }

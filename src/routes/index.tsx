@@ -7,6 +7,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Gerencie agenda, clientes, serviços e atendimento por WhatsApp do seu salão." },
       { property: "og:title", content: "AgendaPro Hair & Beauty" },
       { property: "og:description", content: "Gerencie agenda, clientes, serviços e atendimento por WhatsApp do seu salão." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
   beforeLoad: () => {

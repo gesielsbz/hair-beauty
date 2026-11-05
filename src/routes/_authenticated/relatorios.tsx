@@ -10,7 +10,7 @@ import { useAppointments, STATUS_LABEL } from "@/lib/queries";
 import { addDaysIso, brl, fmtDate, fmtTime, todayIso, zonedToUtc } from "@/lib/tz";
 
 export const Route = createFileRoute("/_authenticated/relatorios")({
-  head: () => ({ meta: [{ title: "Relatórios — AgendaPro" }, { name: "description", content: "Relatórios de atendimentos por período." }, { property: "og:title", content: "Relatórios — AgendaPro" }, { property: "og:description", content: "Relatórios de atendimentos por período." }] }),
+  head: () => ({ meta: [{ title: "Relatórios — AgendaPro" }, { name: "description", content: "Relatórios de atendimentos por período." }, { property: "og:title", content: "Relatórios — AgendaPro" }, { property: "og:description", content: "Relatórios de atendimentos por período." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Relatorios /></AdminOnly>,
 });
 

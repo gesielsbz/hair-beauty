@@ -14,7 +14,7 @@ import { useSettings } from "@/lib/queries";
 import { WEEKDAYS } from "@/lib/tz";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
-  head: () => ({ meta: [{ title: "Configurações — AgendaPro" }, { name: "description", content: "Dados e regras do estabelecimento." }, { property: "og:title", content: "Configurações — AgendaPro" }, { property: "og:description", content: "Dados e regras do estabelecimento." }] }),
+  head: () => ({ meta: [{ title: "Configurações — AgendaPro" }, { name: "description", content: "Dados e regras do estabelecimento." }, { property: "og:title", content: "Configurações — AgendaPro" }, { property: "og:description", content: "Dados e regras do estabelecimento." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Config /></AdminOnly>,
 });
 
