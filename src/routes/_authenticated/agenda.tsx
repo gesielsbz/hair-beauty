@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
   validateSearch: z.object({ novo: z.boolean().optional() }),
-  head: () => ({ meta: [{ title: "Agenda — AgendaPro" }, { name: "description", content: "Agenda diária, semanal e mensal." }, { property: "og:title", content: "Agenda — AgendaPro" }, { property: "og:description", content: "Agenda diária, semanal e mensal." }] }),
+  head: () => ({ meta: [{ title: "Agenda — AgendaPro" }, { name: "description", content: "Agenda diária, semanal e mensal." }, { property: "og:title", content: "Agenda — AgendaPro" }, { property: "og:description", content: "Agenda diária, semanal e mensal." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Agenda,
 });
 

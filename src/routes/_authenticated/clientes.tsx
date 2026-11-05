@@ -18,7 +18,7 @@ import { fmtDate, fmtDateTime } from "@/lib/tz";
 import { STATUS_LABEL } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/clientes")({
-  head: () => ({ meta: [{ title: "Clientes — AgendaPro" }, { name: "description", content: "Cadastro e histórico de clientes." }, { property: "og:title", content: "Clientes — AgendaPro" }, { property: "og:description", content: "Cadastro e histórico de clientes." }] }),
+  head: () => ({ meta: [{ title: "Clientes — AgendaPro" }, { name: "description", content: "Cadastro e histórico de clientes." }, { property: "og:title", content: "Clientes — AgendaPro" }, { property: "og:description", content: "Cadastro e histórico de clientes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Clientes /></AdminOnly>,
 });
 

@@ -20,7 +20,7 @@ import { normalizePhone, formatPhone } from "@/lib/phone";
 import { PortfolioEditor } from "@/components/portfolio-editor";
 
 export const Route = createFileRoute("/_authenticated/profissionais")({
-  head: () => ({ meta: [{ title: "Profissionais — AgendaPro" }, { name: "description", content: "Equipe, jornadas e folgas." }, { property: "og:title", content: "Profissionais — AgendaPro" }, { property: "og:description", content: "Equipe, jornadas e folgas." }] }),
+  head: () => ({ meta: [{ title: "Profissionais — AgendaPro" }, { name: "description", content: "Equipe, jornadas e folgas." }, { property: "og:title", content: "Profissionais — AgendaPro" }, { property: "og:description", content: "Equipe, jornadas e folgas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Profissionais /></AdminOnly>,
 });
 

@@ -14,7 +14,7 @@ import { ProfessionalSelect } from "@/components/pickers";
 import { useMe } from "@/hooks/use-me";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Início — AgendaPro" }, { name: "description", content: "Resumo do dia do salão." }, { property: "og:title", content: "Início — AgendaPro" }, { property: "og:description", content: "Resumo do dia do salão." }] }),
+  head: () => ({ meta: [{ title: "Início — AgendaPro" }, { name: "description", content: "Resumo do dia do salão." }, { property: "og:title", content: "Início — AgendaPro" }, { property: "og:description", content: "Resumo do dia do salão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 

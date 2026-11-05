@@ -17,7 +17,7 @@ import { fmtDateTime } from "@/lib/tz";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/whatsapp")({
-  head: () => ({ meta: [{ title: "WhatsApp — AgendaPro" }, { name: "description", content: "Atendimento automático e modo de teste." }, { property: "og:title", content: "WhatsApp — AgendaPro" }, { property: "og:description", content: "Atendimento automático e modo de teste." }] }),
+  head: () => ({ meta: [{ title: "WhatsApp — AgendaPro" }, { name: "description", content: "Atendimento automático e modo de teste." }, { property: "og:title", content: "WhatsApp — AgendaPro" }, { property: "og:description", content: "Atendimento automático e modo de teste." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><WhatsApp /></AdminOnly>,
 });
 

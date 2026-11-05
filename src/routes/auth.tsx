@@ -16,6 +16,7 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Acesso da equipe ao painel de agendamentos do salão." },
       { property: "og:title", content: "Entrar — AgendaPro Hair & Beauty" },
       { property: "og:description", content: "Acesso da equipe ao painel de agendamentos do salão." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

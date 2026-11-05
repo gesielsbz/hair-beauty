@@ -18,7 +18,7 @@ import { useServices, useProfessionals } from "@/lib/queries";
 import { brl } from "@/lib/tz";
 
 export const Route = createFileRoute("/_authenticated/servicos")({
-  head: () => ({ meta: [{ title: "Serviços — AgendaPro" }, { name: "description", content: "Serviços, duração e preços." }, { property: "og:title", content: "Serviços — AgendaPro" }, { property: "og:description", content: "Serviços, duração e preços." }] }),
+  head: () => ({ meta: [{ title: "Serviços — AgendaPro" }, { name: "description", content: "Serviços, duração e preços." }, { property: "og:title", content: "Serviços — AgendaPro" }, { property: "og:description", content: "Serviços, duração e preços." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: () => <AdminOnly><Servicos /></AdminOnly>,
 });
 
