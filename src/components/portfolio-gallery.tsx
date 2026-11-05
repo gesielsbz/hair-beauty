@@ -1,21 +1,17 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ImageIcon } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { PORTFOLIO_BUCKET, type PortfolioItem } from "@/lib/portfolio";
+import type { PortfolioItem } from "@/lib/portfolio";
+import { getPortfolioPhotoUrls } from "@/lib/public-booking.functions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export function PortfolioGallery({ items, name }: { items: PortfolioItem[]; name: string }) {
+export function PortfolioGallery({ items, name, slug }: { items: PortfolioItem[]; name: string; slug: string }) {
   const [selected, setSelected] = useState<PortfolioItem | null>(null);
   const photos = useQuery({
     queryKey: ["portfolio-photos", items.map((i) => i.storage_path)],
     enabled: items.length > 0,
-    queryFn: async () => {
-      const { data, error } = await supabase.storage.from(PORTFOLIO_BUCKET).createSignedUrls(items.map((i) => i.storage_path), 3600);
-      if (error) throw error;
-      return Object.fromEntries((data ?? []).map((i) => [i.path, i.signedUrl]));
-    },
+    queryFn: () => getPortfolioPhotoUrls({ data: { slug } }),
     staleTime: 30 * 60 * 1000,
     refetchInterval: 30 * 60 * 1000,
   });
