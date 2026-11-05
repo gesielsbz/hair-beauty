@@ -319,6 +319,38 @@ export type Database = {
           },
         ]
       }
+      professional_portfolio: {
+        Row: {
+          caption: string
+          created_at: string
+          id: string
+          professional_id: string
+          storage_path: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          id?: string
+          professional_id: string
+          storage_path: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          id?: string
+          professional_id?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_portfolio_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_services: {
         Row: {
           professional_id: string
@@ -728,6 +760,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      portfolio_is_public: { Args: { _professional: string }; Returns: boolean }
       public_available_slots: {
         Args: { _date: string; _service: string; _slug: string }
         Returns: string[]
