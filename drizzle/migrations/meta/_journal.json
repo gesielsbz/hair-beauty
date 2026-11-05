@@ -85,6 +85,13 @@
       "when": 1793854575756,
       "tag": "0011_allow_uploaded_media_urls",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793856202594,
+      "tag": "0012_bind_storage_reads_to_owner",
+      "breakpoints": true
     }
   ]
 }
