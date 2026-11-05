@@ -96,10 +96,10 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
             <div className="space-y-1"><Label htmlFor="pn">Nome</Label><Input id="pn" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="pp">Telefone (opcional)</Label><Input id="pp" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
             <div className="space-y-1"><Label>Foto do profissional (opcional)</Label>
-              {id ? <MediaUpload professionalId={id} kind="avatar" label="Carregar foto" value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a foto.</p>}
+              {id ? <MediaUpload professionalId={id} kind="avatar" label="Carregar foto" value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} onBusyChange={(b) => setMediaBusy((n) => n + (b ? 1 : -1))} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a foto.</p>}
             </div>
             <div className="space-y-1"><Label>Capa da página (opcional)</Label>
-              {id ? <MediaUpload professionalId={id} kind="cover" label="Carregar capa" value={f.cover_url} onChange={(url) => setF({ ...f, cover_url: url })} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a capa.</p>}
+              {id ? <MediaUpload professionalId={id} kind="cover" label="Carregar capa" value={f.cover_url} onChange={(url) => setF({ ...f, cover_url: url })} onBusyChange={(b) => setMediaBusy((n) => n + (b ? 1 : -1))} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a capa.</p>}
             </div>
             <div className="space-y-1"><Label htmlFor="pb">Apresentação na página (opcional)</Label><Input id="pb" maxLength={600} value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="ps">Endereço da página: /agendar/…</Label><Input id="ps" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} placeholder="gerado pelo nome" /></div>
@@ -110,7 +110,7 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
               ))}
             </fieldset>
             <label className="flex items-center gap-2 text-sm"><Switch checked={f.active} onCheckedChange={(v) => setF({ ...f, active: v })} /> Ativo</label>
-            <DialogFooter><Button onClick={save}>Salvar</Button></DialogFooter>
+            <DialogFooter><Button onClick={save} disabled={mediaBusy > 0}>Salvar</Button></DialogFooter>
           </TabsContent>
           <TabsContent value="jornada">{id && <WorkingHours pid={id} />}</TabsContent>
           <TabsContent value="bloqueios">{id && <Blocks pid={id} />}</TabsContent>
