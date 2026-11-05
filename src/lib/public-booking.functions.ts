@@ -39,3 +39,18 @@ export const listPublicPros = createServerFn({ method: "GET" }).handler(async ()
   if (error) throw new Error("Não foi possível carregar os profissionais.");
   return (data ?? []) as unknown as PublicPro[];
 });
+
+// Signs portfolio photos server-side, only for paths the public page RPC
+// exposes (active, online-booking professionals). Storage has no public read.
+export const getPortfolioPhotoUrls = createServerFn({ method: "GET" })
+  .inputValidator((d: { slug: string }) => ({ slug: String(d.slug).slice(0, 80) }))
+  .handler(async ({ data }) => {
+    const { data: page, error } = await publicClient().rpc("public_professional_page", { _slug: data.slug });
+    if (error || !page) return {} as Record<string, string>;
+    const paths = ((page as unknown as PublicPage).portfolio ?? []).map((i) => i.storage_path);
+    if (!paths.length) return {} as Record<string, string>;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const signed = await supabaseAdmin.storage.from("professional-portfolio").createSignedUrls(paths, 3600);
+    if (signed.error) throw new Error("Não foi possível carregar as fotos.");
+    return Object.fromEntries((signed.data ?? []).filter((i) => i.signedUrl).map((i) => [i.path, i.signedUrl])) as Record<string, string>;
+  });

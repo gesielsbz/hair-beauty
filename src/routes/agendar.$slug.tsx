@@ -185,7 +185,7 @@ function BookingPage() {
           {time && <Button className="w-full" size="lg" disabled={busy} onClick={book}>{busy ? "Reservando…" : `Agendar ${date.split("-").reverse().slice(0, 2).join("/")} às ${time}`}</Button>}
         </section>
       )}
-      {!svc && !done && <PortfolioGallery items={page.portfolio ?? []} name={p.name} />}
+      {!svc && !done && <PortfolioGallery items={page.portfolio ?? []} name={p.name} slug={p.slug} />}
     </main>
   );
 }
