@@ -1,6 +1,6 @@
 # Etapa autorizada: permissões
 # Etapa atual autorizada: portfólio
-- [ ] Corrigir cadastro autorizado de acesso profissional e validar com conta temporária, mantendo cadastro público fechado.
+- [x] Corrigir cadastro autorizado de acesso profissional e validar com conta temporária, mantendo cadastro público fechado.
 - [x] Cadastrar fotos por profissional e exibir abaixo dos serviços.
 - [x] Validar envio autenticado, visualização pública, legenda e remoção somente com registros temporários.
 
