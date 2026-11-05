@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Portfolio metadata is scoped by professional ownership in RLS; photos use private storage with expiring signed links, and only active online professionals expose portfolio metadata publicly.
 - Booking validity is enforced in Postgres (`book_appointment`/`reschedule_appointment`/`set_appointment_status` + exclusion constraint); `src/lib/availability.ts` mirrors `check_slot` for slot listing only — keep both in sync.
 - Roles live in `user_roles`; a durable singleton claim and serialized Auth trigger close initial setup permanently, and subsequent accounts require server-controlled provisioning metadata to prevent public signup and bootstrap races.
 - Active access is enforced by database role helpers; staff edits use the authenticated `manage_staff_access` transaction, and Auth creation compensates only its newly created account on failure to avoid partial roles, links or audit records.

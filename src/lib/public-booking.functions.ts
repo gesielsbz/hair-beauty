@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import type { PortfolioItem } from "@/lib/portfolio";
 
 export interface PublicService { id: string; name: string; description: string | null; duration_minutes: number; price_cents: number }
 export interface PublicPage {
   professional: { slug: string; name: string; photo_url: string | null; cover_url: string | null; bio: string | null };
   business: { name: string; logo_url: string | null; address: string | null; timezone: string; max_days_ahead: number } | null;
   services: PublicService[];
+  portfolio: PortfolioItem[];
 }
 export interface PublicPro { slug: string; name: string; photo_url: string | null; bio: string | null }
 
