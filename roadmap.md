@@ -1,4 +1,8 @@
 # Etapa autorizada: permissões
+# Etapa atual autorizada: portfólio
+- [ ] Cadastrar fotos por profissional e exibir abaixo dos serviços.
+- [ ] Validar acesso, publicação e remoção somente com registros temporários.
+
 - [ ] Fechar configuração inicial com disputa segura de primeiro administrador.
 - [ ] Negar acesso a contas inativas e sem papel no banco e no servidor.
 - [ ] Tornar alterações de usuários, papéis, vínculos e auditoria atômicas; compensar criação de conta se falhar.
