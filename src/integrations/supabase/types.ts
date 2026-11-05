@@ -540,6 +540,35 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_provisioning_requests: {
+        Row: {
+          email: string
+          expires_at: string
+          requested_by: string
+          token: string
+        }
+        Insert: {
+          email: string
+          expires_at?: string
+          requested_by: string
+          token?: string
+        }
+        Update: {
+          email?: string
+          expires_at?: string
+          requested_by?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_provisioning_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -745,6 +774,7 @@ export type Database = {
           phone_e164: string
         }[]
       }
+      begin_staff_provisioning: { Args: { _email: string }; Returns: string }
       book_appointment: {
         Args: {
           _customer: string
@@ -757,6 +787,10 @@ export type Database = {
           _status?: Database["public"]["Enums"]["appointment_status"]
         }
         Returns: Json
+      }
+      cancel_staff_provisioning: {
+        Args: { _token: string }
+        Returns: undefined
       }
       check_slot: {
         Args: {
