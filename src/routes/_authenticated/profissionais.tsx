@@ -18,6 +18,7 @@ import { useProfessionals, useServices } from "@/lib/queries";
 import { WEEKDAYS, fmtDateTime, zonedToUtc } from "@/lib/tz";
 import { normalizePhone, formatPhone } from "@/lib/phone";
 import { PortfolioEditor } from "@/components/portfolio-editor";
+import { MediaUpload } from "@/components/media-upload";
 
 export const Route = createFileRoute("/_authenticated/profissionais")({
   head: () => ({ meta: [{ title: "Profissionais — AgendaPro" }, { name: "description", content: "Equipe, jornadas e folgas." }, { property: "og:title", content: "Profissionais — AgendaPro" }, { property: "og:description", content: "Equipe, jornadas e folgas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -63,13 +64,14 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
   const [f, setF] = useState({ full_name: p.full_name ?? "", phone: p.phone ? formatPhone(p.phone) : "", photo_url: p.photo_url ?? "", active: p.active ?? true, bio: p.bio ?? "", cover_url: p.cover_url ?? "", online_booking: p.online_booking ?? true, slug: p.slug ?? "" });
   const [linked, setLinked] = useState<string[]>((p.professional_services ?? []).map((x) => x.service_id));
   const [id, setId] = useState(p.id);
+  const [mediaBusy, setMediaBusy] = useState(0);
 
   async function save() {
     if (f.full_name.trim().length < 2) return toast.error("Informe o nome.");
     const phone = f.phone ? normalizePhone(f.phone) : null;
     if (f.phone && !phone) return toast.error("Telefone inválido.");
-    if (f.photo_url && !/^https:\/\//.test(f.photo_url)) return toast.error("A foto deve ser um endereço https.");
-    if (f.cover_url && !/^https:\/\//.test(f.cover_url)) return toast.error("A capa deve ser um endereço https.");
+    if (f.photo_url && !/^(https:\/\/|\/api\/public\/media\/)/.test(f.photo_url)) return toast.error("Foto inválida.");
+    if (f.cover_url && !/^(https:\/\/|\/api\/public\/media\/)/.test(f.cover_url)) return toast.error("Capa inválida.");
     const row = { full_name: f.full_name.trim(), phone, photo_url: f.photo_url || null, active: f.active, bio: f.bio.trim() || null, cover_url: f.cover_url || null, online_booking: f.online_booking, ...(f.slug.trim() ? { slug: f.slug.trim() } : {}) };
     const res = id ? await supabase.from("professionals").update(row).eq("id", id).select("id").single() : await supabase.from("professionals").insert(row).select("id").single();
     if (res.error) return toast.error("Não foi possível salvar.");
@@ -93,8 +95,12 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
           <TabsContent value="dados" className="space-y-3">
             <div className="space-y-1"><Label htmlFor="pn">Nome</Label><Input id="pn" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="pp">Telefone (opcional)</Label><Input id="pp" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-            <div className="space-y-1"><Label htmlFor="pf">Foto — endereço da imagem (opcional)</Label><Input id="pf" value={f.photo_url} onChange={(e) => setF({ ...f, photo_url: e.target.value })} placeholder="https://…" /></div>
-            <div className="space-y-1"><Label htmlFor="pc">Capa da página — endereço da imagem (opcional)</Label><Input id="pc" value={f.cover_url} onChange={(e) => setF({ ...f, cover_url: e.target.value })} placeholder="https://…" /></div>
+            <div className="space-y-1"><Label>Foto do profissional (opcional)</Label>
+              {id ? <MediaUpload professionalId={id} kind="avatar" label="Carregar foto" value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} onBusyChange={(b) => setMediaBusy((n) => n + (b ? 1 : -1))} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a foto.</p>}
+            </div>
+            <div className="space-y-1"><Label>Capa da página (opcional)</Label>
+              {id ? <MediaUpload professionalId={id} kind="cover" label="Carregar capa" value={f.cover_url} onChange={(url) => setF({ ...f, cover_url: url })} onBusyChange={(b) => setMediaBusy((n) => n + (b ? 1 : -1))} /> : <p className="text-xs text-muted-foreground">Salve o cadastro para carregar a capa.</p>}
+            </div>
             <div className="space-y-1"><Label htmlFor="pb">Apresentação na página (opcional)</Label><Input id="pb" maxLength={600} value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="ps">Endereço da página: /agendar/…</Label><Input id="ps" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} placeholder="gerado pelo nome" /></div>
             <label className="flex items-center gap-2 text-sm"><Switch checked={f.online_booking} onCheckedChange={(v) => setF({ ...f, online_booking: v })} /> Aceita agendamento online</label>
@@ -104,7 +110,7 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
               ))}
             </fieldset>
             <label className="flex items-center gap-2 text-sm"><Switch checked={f.active} onCheckedChange={(v) => setF({ ...f, active: v })} /> Ativo</label>
-            <DialogFooter><Button onClick={save}>Salvar</Button></DialogFooter>
+            <DialogFooter><Button onClick={save} disabled={mediaBusy > 0}>Salvar</Button></DialogFooter>
           </TabsContent>
           <TabsContent value="jornada">{id && <WorkingHours pid={id} />}</TabsContent>
           <TabsContent value="bloqueios">{id && <Blocks pid={id} />}</TabsContent>

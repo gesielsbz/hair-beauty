@@ -319,6 +319,38 @@ export type Database = {
           },
         ]
       }
+      professional_media: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          professional_id: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          professional_id: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          professional_id?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_media_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_portfolio: {
         Row: {
           caption: string
@@ -775,6 +807,12 @@ export type Database = {
           _start: string
         }
         Returns: Json
+      }
+      public_media_file: {
+        Args: { _id: string }
+        Returns: {
+          storage_path: string
+        }[]
       }
       public_professional_list: { Args: never; Returns: Json }
       public_professional_page: { Args: { _slug: string }; Returns: Json }

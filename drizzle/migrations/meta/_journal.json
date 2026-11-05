@@ -64,6 +64,27 @@
       "when": 1793853168300,
       "tag": "0008_portfolio_explicit_anon_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793854194098,
+      "tag": "0009_professional_media_bucket",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793854326139,
+      "tag": "0010_restore_professionals_update_grant",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793854575756,
+      "tag": "0011_allow_uploaded_media_urls",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,8 @@ export const Route = createFileRoute("/agendar/$slug")({
     const name = loaderData?.professional.name;
     const title = name ? `Agende com ${name}` : "Agendamento indisponível";
     const desc = name ? `Escolha o serviço, o dia e o horário para agendar com ${name}.` : "Esta página de agendamento não está disponível.";
-    const img = loaderData?.professional.cover_url ?? loaderData?.professional.photo_url;
+    const raw = loaderData?.professional.cover_url ?? loaderData?.professional.photo_url;
+    const img = raw?.startsWith("/") ? `https://hair-beauty.lovable.app${raw}` : raw;
     return {
       meta: [
         { title }, { name: "description", content: desc },
