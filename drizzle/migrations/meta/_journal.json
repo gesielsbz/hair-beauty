@@ -71,6 +71,13 @@
       "when": 1793854194098,
       "tag": "0009_professional_media_bucket",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793854326139,
+      "tag": "0010_restore_professionals_update_grant",
+      "breakpoints": true
     }
   ]
 }
