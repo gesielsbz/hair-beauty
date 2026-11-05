@@ -69,8 +69,8 @@ function ProForm({ p, onClose }: { p: Partial<Pro>; onClose: () => void }) {
     if (f.full_name.trim().length < 2) return toast.error("Informe o nome.");
     const phone = f.phone ? normalizePhone(f.phone) : null;
     if (f.phone && !phone) return toast.error("Telefone inválido.");
-    if (f.photo_url && !/^https:\/\//.test(f.photo_url)) return toast.error("A foto deve ser um endereço https.");
-    if (f.cover_url && !/^https:\/\//.test(f.cover_url)) return toast.error("A capa deve ser um endereço https.");
+    if (f.photo_url && !/^(https:\/\/|\/api\/public\/media\/)/.test(f.photo_url)) return toast.error("Foto inválida.");
+    if (f.cover_url && !/^(https:\/\/|\/api\/public\/media\/)/.test(f.cover_url)) return toast.error("Capa inválida.");
     const row = { full_name: f.full_name.trim(), phone, photo_url: f.photo_url || null, active: f.active, bio: f.bio.trim() || null, cover_url: f.cover_url || null, online_booking: f.online_booking, ...(f.slug.trim() ? { slug: f.slug.trim() } : {}) };
     const res = id ? await supabase.from("professionals").update(row).eq("id", id).select("id").single() : await supabase.from("professionals").insert(row).select("id").single();
     if (res.error) return toast.error("Não foi possível salvar.");
