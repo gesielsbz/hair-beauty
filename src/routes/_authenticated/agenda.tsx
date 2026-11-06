@@ -20,6 +20,8 @@ import { getSlots } from "@/lib/slots";
 import { useMe } from "@/hooks/use-me";
 import { formatPhone, maskPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
   validateSearch: z.object({ novo: z.boolean().optional() }),
@@ -58,6 +60,16 @@ function Agenda() {
     else { const d = new Date(`${date.slice(0, 8)}01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); setDate(d.toISOString().slice(0, 10)); }
   };
   const visiblePros = (pros.data ?? []).filter((p) => p.active && (lockPro ? p.id === lockPro : !pro || p.id === pro));
+  useWebMCP({
+    name: "read_visible_agenda",
+    description: "Consulta os agendamentos visíveis na agenda atual, respeitando data, profissional e status selecionados.",
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    enabled: me?.hasAccess === true && appts.isSuccess && pros.isSuccess,
+    execute: () => runWebMCPTool("read_visible_agenda", () => {
+      if (!me?.hasAccess || !appts.isSuccess) throw new Error("Agenda indisponível.");
+      return list.length ? list.slice(0, 100).map(a => `${a.id}: ${fmtDate(a.start_at)} ${fmtTime(a.start_at)} — ${a.professionals?.full_name ?? ""} — ${a.services?.name ?? ""} — ${STATUS_LABEL[a.status]}`).join("\n") + (list.length > 100 ? "\nLista limitada aos primeiros 100 agendamentos." : "") : "Nenhum agendamento nesta visualização.";
+    }),
+  });
 
   return (
     <div>

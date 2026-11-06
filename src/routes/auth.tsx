@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import hero from "@/assets/salon-hero.jpg";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({ redirect: z.string().optional() }),
+  validateSearch: z.object({ redirect: z.string().optional(), next: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Entrar — AgendaPro Hair & Beauty" },
@@ -24,7 +25,8 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { redirect } = Route.useSearch();
+  const { redirect, next } = Route.useSearch();
+  const returnPath = oauthReturnPath(next ?? redirect ?? "/dashboard");
   const [mode, setMode] = useState<"login" | "first" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +37,7 @@ function AuthPage() {
   useEffect(() => {
     setReady(true);
     supabase.rpc("initial_access_available").then(({ data, error }) => setInitialAvailable(!error && data === true));
+    supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: returnPath }); });
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -52,16 +55,15 @@ function AuthPage() {
         if (available.error || !available.data) throw new Error("Primeiro acesso encerrado. Solicite uma conta ao administrador.");
         if (password.length < 8) return toast.error("A senha deve ter ao menos 8 caracteres.");
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
+          email, password, options: { emailRedirectTo: new URL(`/auth?next=${encodeURIComponent(returnPath)}`, window.location.origin).href, data: { full_name: name } },
         });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada. Confirme seu e-mail para entrar.");
-        else navigate({ to: "/dashboard" });
+        else navigate({ to: returnPath });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw new Error("E-mail ou senha incorretos.");
-        const safe = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard";
-        navigate({ to: safe });
+        navigate({ to: returnPath });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível concluir.");
