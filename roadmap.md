@@ -1,7 +1,9 @@
 # Etapa autorizada: permissões
 # Etapa atual autorizada: portfólio
-- [ ] Adicionar MCP protegido por OAuth e consultas respeitando permissões existentes.
-- [ ] Adicionar consultas de agentes no navegador da agenda e validar consentimento e segurança sem alterar dados reais.
+- [x] Adicionar MCP protegido por OAuth e consultas respeitando permissões existentes; catálogo gerado com 3 ferramentas somente leitura.
+- [x] Adicionar consulta da agenda para agentes no navegador; validar acesso autenticado, recusa de chamadas anônimas e tokens de sessão, retorno ao consentimento e 45 testes automatizados.
+- [x] Consultar catálogo, agenda e disponibilidade real sem modificar dados; testar permitir/cancelar, falhas e redirecionamento já autorizado com respostas simuladas.
+- [ ] Validar conexão OAuth completa com cliente externo após republicação; autorização real ainda não exercitada. Registro nativo WebMCP não disponível no navegador de testes.
 - [x] Corrigir cadastro autorizado de acesso profissional e validar com conta temporária, mantendo cadastro público fechado.
 - [x] Cadastrar fotos por profissional e exibir abaixo dos serviços.
 - [x] Validar envio autenticado, visualização pública, legenda e remoção somente com registros temporários.
