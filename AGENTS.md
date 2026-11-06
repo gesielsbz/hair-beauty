@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Agent integrations use OAuth-verified caller-scoped clients and existing active-staff RPC checks plus RLS; MCP tools are read-only, and browser tools register only in their owning screen to preserve least privilege.
 - Portfolio metadata is scoped by professional ownership in RLS; photos use private storage with expiring signed links, and only active online professionals expose portfolio metadata publicly.
 - Avatar/cover uploads live in the private `professional-media` bucket with metadata in `professional_media` (one row per professional+kind); the public stable URL is `/api/public/media/<id>` served by a server route that only streams files of active, online-booking professionals. `professionals.photo_url`/`cover_url` accept `https://` or `/api/public/media/` (CHECK constraints).
 - Booking validity is enforced in Postgres (`book_appointment`/`reschedule_appointment`/`set_appointment_status` + exclusion constraint); `src/lib/availability.ts` mirrors `check_slot` for slot listing only — keep both in sync.
