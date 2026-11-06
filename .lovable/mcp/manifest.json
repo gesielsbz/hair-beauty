@@ -73,7 +73,7 @@
       {
         "name": "check_availability",
         "title": "Consultar disponibilidade",
-        "description": "Verifica no banco se um horário está disponível para profissional e serviço acessíveis; não reserva nem garante o horário.",
+        "description": "Verifica no banco um horário de agendamento online para profissional acessível à equipe conectada; não reserva nem garante o horário.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
