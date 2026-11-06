@@ -46,8 +46,8 @@ function Consent() {
     setBusy(true); setError("");
     try {
       const { data, error: failure } = approve
-        ? await supabase.auth.oauth.approveAuthorization(authorization_id)
-        : await supabase.auth.oauth.denyAuthorization(authorization_id);
+        ? await supabase.auth.oauth.approveAuthorization(authorization_id, { skipBrowserRedirect: true })
+        : await supabase.auth.oauth.denyAuthorization(authorization_id, { skipBrowserRedirect: true });
       if (failure) throw failure;
       if (!data?.redirect_url) throw new Error("Resposta indisponível. Tente novamente.");
       window.location.assign(data.redirect_url);
