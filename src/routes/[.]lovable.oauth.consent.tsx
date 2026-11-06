@@ -31,7 +31,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     return { details: data, email: user.email ?? "" };
   },
   pendingComponent: () => <main className="grid min-h-screen place-items-center p-6"><p>Carregando solicitação…</p></main>,
-  errorComponent: ({ error }) => <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-4 p-6"><h1 className="text-3xl">Conexão indisponível</h1><p role="alert">{error.message}</p><Button asChild variant="outline"><a href="/auth">Voltar ao acesso</a></Button></main>,
+  errorComponent: ({ error }) => <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-4 p-6"><h1 className="text-3xl">Conexão indisponível</h1><p role="alert">{error instanceof Error ? error.message : "Não foi possível carregar a solicitação."}</p><Button asChild variant="outline"><a href="/auth">Voltar ao acesso</a></Button></main>,
   component: Consent,
 });
 
