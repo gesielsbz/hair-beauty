@@ -235,6 +235,119 @@ export type Database = {
         }
         Relationships: []
       }
+      connect_whatsapp_inbox: {
+        Row: {
+          error: string | null
+          event_key: string
+          id: string
+          payload: NonNullable<Json>
+          phone: string | null
+          processed_at: string | null
+          received_at: string
+          started_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          event_key: string
+          id?: string
+          payload: NonNullable<Json>
+          phone?: string | null
+          processed_at?: string | null
+          received_at?: string
+          started_at?: string | null
+          status?: string
+        }
+        Update: {
+          error?: string | null
+          event_key?: string
+          id?: string
+          payload?: NonNullable<Json>
+          phone?: string | null
+          processed_at?: string | null
+          received_at?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      connect_whatsapp_outbox: {
+        Row: {
+          body: string
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          error: string | null
+          expires_at: string
+          id: string
+          notification_job_id: string | null
+          phone: string
+          remote_id: string | null
+          status: string
+          status_times: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string
+          id?: string
+          notification_job_id?: string | null
+          phone: string
+          remote_id?: string | null
+          status?: string
+          status_times?: NonNullable<Json>
+        }
+        Update: {
+          body?: string
+          claim_token?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string
+          id?: string
+          notification_job_id?: string | null
+          phone?: string
+          remote_id?: string | null
+          status?: string
+          status_times?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connect_whatsapp_outbox_notification_job_id_fkey"
+            columns: ["notification_job_id"]
+            isOneToOne: false
+            referencedRelation: "notification_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connect_whatsapp_state: {
+        Row: {
+          connection_status: string
+          enabled: boolean
+          last_seen_at: string | null
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          connection_status?: string
+          enabled?: boolean
+          last_seen_at?: string | null
+          singleton?: boolean
+        }
+        Update: {
+          connection_status?: string
+          enabled?: boolean
+          last_seen_at?: string | null
+          singleton?: boolean
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           active: boolean
@@ -820,9 +933,67 @@ export type Database = {
         }
         Returns: string
       }
+      claim_connect_whatsapp_inbound: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          error: string | null
+          event_key: string
+          id: string
+          payload: NonNullable<Json>
+          phone: string | null
+          processed_at: string | null
+          received_at: string
+          started_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "connect_whatsapp_inbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_connect_whatsapp_send: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          claim_token: string | null
+          claimed_at: string | null
+          created_at: string
+          error: string | null
+          expires_at: string
+          id: string
+          notification_job_id: string | null
+          phone: string
+          remote_id: string | null
+          status: string
+          status_times: NonNullable<Json>
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "connect_whatsapp_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      connect_pending_reminder_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       current_professional_id: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      finish_connect_whatsapp_send: {
+        Args: {
+          _at?: string
+          _claim: string
+          _error?: string
+          _id: string
+          _remote?: string
+          _status: string
+        }
+        Returns: boolean
       }
       has_role: {
         Args: {
@@ -878,6 +1049,10 @@ export type Database = {
         Returns: Json
       }
       public_professional_page: { Args: { _slug: string }; Returns: Json }
+      reconcile_connect_whatsapp_message: {
+        Args: { _id: string }
+        Returns: boolean
+      }
       reschedule_appointment: {
         Args: { _id: string; _start: string }
         Returns: Json

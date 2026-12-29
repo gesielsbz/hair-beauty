@@ -1,3 +1,13 @@
+# Etapa atual autorizada: Connect WhatsApp em servidor dedicado
+- [x] Analisar contrato e limitações do repositório e preservar sua API local protegida.
+- [x] Guardar escolha do servidor dedicado e configurar chave compartilhada em formulário seguro.
+- [x] Adicionar ponte autenticada, filas duráveis e seleção explícita do serviço no painel.
+- [x] Preparar ponte Node.js e instruções de instalação no servidor dedicado.
+- [x] Testar autenticação, painel desktop/celular, recebimento duplicado, fila e modo de teste sem WhatsApp real; recibo antecipado, ordem e resultado desconhecido validados no PostgreSQL com registros temporários.
+- [ ] Instalar no servidor do usuário, vincular o número e republicar; depende do acesso ao servidor e ação do usuário.
+- [ ] Comprovar mensagem, agendamento e lembrete reais; depende da implantação e autorização para teste real.
+
+## Pendências anteriores fora desta etapa
 # Etapa autorizada: permissões
 # Etapa atual autorizada: portfólio
 - [x] Adicionar MCP protegido por OAuth e consultas respeitando permissões existentes; catálogo gerado com 3 ferramentas somente leitura.

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Send } from "lucide-react";
@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { simulateWhatsApp, whatsappStatus, runRemindersNow } from "@/lib/admin.functions";
+import { getConnectStatus, setConnectEnabled } from "@/lib/whatsapp/connect.functions";
 import { useSettings } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/tz";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,10 @@ export const Route = createFileRoute("/_authenticated/whatsapp")({
 
 function WhatsApp() {
   const status = useServerFn(whatsappStatus);
+  const connectStatus = useServerFn(getConnectStatus);
+  const enableConnect = useServerFn(setConnectEnabled);
+  const bridge = useQuery({ queryKey: ["wa-connect"], queryFn: () => connectStatus() });
+  const selectProvider = useMutation({ mutationFn: enableConnect, onSuccess: () => { qc.invalidateQueries({ queryKey: ["wa-connect"] }); qc.invalidateQueries({ queryKey: ["wa-status"] }); }, onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível alterar o serviço.") });
   const sim = useServerFn(simulateWhatsApp);
   const reminders = useServerFn(runRemindersNow);
   const settings = useSettings();
@@ -46,27 +51,49 @@ function WhatsApp() {
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro."); }
   }
   async function toggleTest(v: boolean) {
-    if (!v && !st.data?.connected) return toast.error("Conecte o WhatsApp Business antes de sair do modo de teste.");
-    await supabase.from("business_settings").update({ notification_settings: { ...ns, test_mode: v } as never }).eq("id", settings.data!.id);
+    if (!v && !(bridge.data?.enabled ? bridge.data.online : st.data?.connected)) return toast.error("Conecte o serviço de WhatsApp selecionado antes de sair do modo de teste.");
+    const updated = await supabase.from("business_settings").update({ notification_settings: { ...ns, test_mode: v } as never }).eq("id", settings.data!.id);
+    if (updated.error) return toast.error("Não foi possível alterar o modo de teste.");
     qc.invalidateQueries({ queryKey: ["settings"] });
   }
 
   return (
     <div className="space-y-4">
-      <PageHeader title="WhatsApp" subtitle="API oficial da Meta (WhatsApp Business Platform).">
-        <Button variant="outline" onClick={async () => { const r = await reminders(); toast.success(`Lembretes: ${r.sent} enviados, ${r.skipped} ignorados, ${r.failed} com falha.`); }}>Processar lembretes agora</Button>
+      <PageHeader title="WhatsApp" subtitle="API oficial da Meta ou Connect WhatsApp em servidor dedicado.">
+        <Button variant="outline" onClick={async () => { const r = await reminders(); toast.success(`Lembretes: ${r.sent} enviados, ${r.queued} na fila, ${r.skipped} ignorados, ${r.failed} com falha.`); }}>Processar lembretes agora</Button>
       </PageHeader>
+      <Card>
+        <CardHeader><CardTitle className="font-display text-2xl">Connect WhatsApp — servidor dedicado</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <p>O serviço permanece protegido no seu servidor. A ponte troca mensagens com a Agenda por conexão autenticada.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={bridge.data?.enabled ? "default" : "outline"}>{bridge.data?.enabled ? "Serviço selecionado" : "Não selecionado"}</Badge>
+            <Badge variant="secondary">{bridge.data?.online ? "Ponte online · WhatsApp conectado" : "Ponte aguardando conexão"}</Badge>
+            <span>{bridge.data?.configured ? "Chave configurada" : "Chave ainda não configurada"}</span>
+          </div>
+          <p className="text-muted-foreground">Não é a API oficial da Meta. O Baileys pode causar restrição do número; a sessão do serviço fica sem criptografia em disco.</p>
+          <p>Instale a ponte no mesmo servidor do Connect WhatsApp, vincule o aparelho pela tela local e publique a Agenda. Não abra a porta do serviço na internet.</p>
+          {(bridge.data?.reviews ?? 0) > 0 && <p role="status">{bridge.data?.reviews} tarefa(s) precisam de conferência. Envios desconhecidos não são reenviados automaticamente.</p>}
+          {bridge.isError && <p role="alert">Não foi possível consultar a ponte. Tente atualizar a conexão.</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={bridge.isFetching} onClick={() => qc.invalidateQueries({ queryKey: ["wa-connect"] })}>Atualizar conexão</Button>
+            <Button disabled={selectProvider.isPending || !bridge.data?.configured} onClick={() => selectProvider.mutate({ data: { enabled: !bridge.data?.enabled } })}>{bridge.data?.enabled ? "Usar API oficial da Meta" : "Selecionar Connect WhatsApp"}</Button>
+          </div>
+          <p className="text-muted-foreground">Selecionar não desativa o modo de teste. Na fila não significa enviado; entrega e leitura dependem das confirmações do serviço.</p>
+        </CardContent>
+      </Card>
       <div className="grid gap-4 md:grid-cols-2">
         <Card><CardHeader><CardTitle className="font-display text-2xl">Conexão</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
-            <div>Número WhatsApp Business: {st.data?.connected ? <Badge>Conectado</Badge> : <Badge variant="outline">Não conectado</Badge>}</div>
-            <label className="flex items-center gap-2"><Switch checked={testMode} onCheckedChange={toggleTest} /> Modo de teste {testMode && <Badge variant="secondary">ATIVO — nada é enviado à Meta</Badge>}</label>
-            <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+            <div>API oficial da Meta: {st.data?.connected ? <Badge>Conectado</Badge> : <Badge variant="outline">Não conectado</Badge>}</div>
+            <label className="flex items-center gap-2"><Switch checked={testMode} onCheckedChange={toggleTest} /> Modo de teste {testMode && <Badge variant="secondary">ATIVO — nada é enviado ao WhatsApp</Badge>}</label>
+            <ol hidden={bridge.data?.enabled} className="list-decimal space-y-1 pl-5 text-muted-foreground">
               <li>Conecte seu número WhatsApp Business (peça ao assistente do Lovable para conectar).</li>
               <li>Em Conectores → WhatsApp → Mensagens recebidas, selecione este projeto.</li>
               <li>Crie e aprove na Meta o template <code>lembrete_agendamento</code> com 4 variáveis (nome, serviço, data, hora).</li>
               <li>Desative o modo de teste e faça um agendamento real controlado.</li>
             </ol>
+            {bridge.data?.enabled && <p className="text-muted-foreground">Para enviar de verdade, a ponte deve estar online e o aparelho conectado. Lembretes deste serviço são mensagens de texto, não templates da Meta.</p>}
           </CardContent></Card>
         <Card><CardHeader><CardTitle className="font-display text-2xl">Simulador <Badge variant="secondary">Modo de teste</Badge></CardTitle></CardHeader>
           <CardContent className="space-y-2">

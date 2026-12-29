@@ -10,7 +10,7 @@ type Admin = SupabaseClient<Database>;
 type Ctx = Record<string, unknown>;
 const EXPIRES_MIN = 30;
 
-export async function handleInbound(sb: Admin, args: { phone: string; text: string; providerMessageId: string | null; profileName?: string; test: boolean }) {
+export async function handleInbound(sb: Admin, args: { phone: string; text: string; providerMessageId: string | null; profileName?: string; test: boolean; provider?: "meta" | "connect" }) {
   const text = args.text.trim().slice(0, 500);
   // idempotency on inbound message id
   if (args.providerMessageId) {
@@ -36,6 +36,7 @@ export async function handleInbound(sb: Admin, args: { phone: string; text: stri
     content_summary: text.slice(0, 200), delivery_status: "received", is_test: args.test,
   });
   if (msgIns.error && msgIns.error.code === "23505") return { replies: [], duplicate: true };
+  if (msgIns.error) throw msgIns.error;
 
   const replies: string[] = [];
   const say = (t: string) => replies.push(t);
@@ -181,18 +182,25 @@ export async function handleInbound(sb: Admin, args: { phone: string; text: stri
     say(menuText(settings.business_name)); go("menu_wait", {});
   }
 
-  await sb.from("whatsapp_conversations").update({
+  const savedState = await sb.from("whatsapp_conversations").update({
     state, context: ctx as never, last_message_at: now.toISOString(), last_inbound_at: now.toISOString(),
     expires_at: new Date(now.getTime() + EXPIRES_MIN * 60000).toISOString(), customer_id: customer?.id ?? null,
   }).eq("id", conv.id);
+  if (savedState.error) throw savedState.error;
 
   for (const r of replies) {
-    const res = await sendWhatsApp(args.phone, { type: "text", text: r }, { test: args.test });
-    await sb.from("whatsapp_messages").insert({
+    const res = await sendWhatsApp(args.phone, { type: "text", text: r }, { test: args.test, provider: args.provider });
+    const savedReply = await sb.from("whatsapp_messages").insert({
       conversation_id: conv.id, provider_message_id: res.ok ? res.id : null, direction: "outbound", message_type: "text",
       content_summary: r.slice(0, 200), is_test: args.test,
-      delivery_status: res.ok ? (res.test ? "simulated" : "accepted") : "failed", error_code: res.ok ? null : String(res.status || res.error).slice(0, 60),
+      delivery_status: res.ok ? (res.test ? "simulated" : res.queued ? "queued" : "accepted") : "failed", error_code: res.ok ? null : String(res.status || res.error).slice(0, 60),
     });
+    if (savedReply.error) throw savedReply.error;
+    if (res.ok && res.queued) {
+      const { reconcileConnectMessage } = await import("./connect.server");
+      await reconcileConnectMessage(sb, res.id);
+    }
+    if (!res.ok && args.provider === "connect") throw new Error("bridge_reply_failed_review_required");
   }
   return { replies, duplicate: false };
 }

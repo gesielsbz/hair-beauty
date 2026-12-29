@@ -31,6 +31,7 @@ import { Route as AgendarSlugRouteImport } from './routes/agendar.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicJobsSendRemindersRouteImport } from './routes/api/public/jobs/send-reminders'
 import { Route as ApiPublicMediaIdRouteImport } from './routes/api/public/media/$id'
+import { Route as ApiPublicWhatsappConnectRouteImport } from './routes/api/public/whatsapp/connect'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -146,6 +147,12 @@ const ApiPublicMediaIdRoute = ApiPublicMediaIdRouteImport.update({
   path: '/api/public/media/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhatsappConnectRoute =
+  ApiPublicWhatsappConnectRouteImport.update({
+    id: '/api/public/whatsapp/connect',
+    path: '/api/public/whatsapp/connect',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -175,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/media/$id': typeof ApiPublicMediaIdRoute
+  '/api/public/whatsapp/connect': typeof ApiPublicWhatsappConnectRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -199,6 +207,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/media/$id': typeof ApiPublicMediaIdRoute
+  '/api/public/whatsapp/connect': typeof ApiPublicWhatsappConnectRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
@@ -225,6 +234,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/send-reminders': typeof ApiPublicJobsSendRemindersRoute
   '/api/public/media/$id': typeof ApiPublicMediaIdRoute
+  '/api/public/whatsapp/connect': typeof ApiPublicWhatsappConnectRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/jobs/send-reminders'
     | '/api/public/media/$id'
+    | '/api/public/whatsapp/connect'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/jobs/send-reminders'
     | '/api/public/media/$id'
+    | '/api/public/whatsapp/connect'
     | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
@@ -300,6 +312,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/api/public/jobs/send-reminders'
     | '/api/public/media/$id'
+    | '/api/public/whatsapp/connect'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -316,6 +329,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicJobsSendRemindersRoute: typeof ApiPublicJobsSendRemindersRoute
   ApiPublicMediaIdRoute: typeof ApiPublicMediaIdRoute
+  ApiPublicWhatsappConnectRoute: typeof ApiPublicWhatsappConnectRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
@@ -475,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMediaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp/connect': {
+      id: '/api/public/whatsapp/connect'
+      path: '/api/public/whatsapp/connect'
+      fullPath: '/api/public/whatsapp/connect'
+      preLoaderRoute: typeof ApiPublicWhatsappConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -528,6 +549,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicJobsSendRemindersRoute: ApiPublicJobsSendRemindersRoute,
   ApiPublicMediaIdRoute: ApiPublicMediaIdRoute,
+  ApiPublicWhatsappConnectRoute: ApiPublicWhatsappConnectRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,14 +1,24 @@
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 
-export type SendResult = { ok: true; id: string | null; test: boolean } | { ok: false; status: number; error: string };
+export type SendResult = { ok: true; id: string | null; test: boolean; queued?: boolean } | { ok: false; status: number; error: string };
 
 /** Sends via the official WhatsApp Cloud API through the Lovable connector gateway. In test mode nothing leaves the server. */
 export async function sendWhatsApp(
   to: string,
   payload: { type: "text"; text: string } | { type: "template"; name: string; lang?: string; params: string[] },
-  opts: { test: boolean },
+  opts: { test: boolean; provider?: "meta" | "connect"; notificationJobId?: string },
 ): Promise<SendResult> {
   if (opts.test) return { ok: true, id: null, test: true };
+  if (opts.provider === "connect") {
+    if (!process.env["CONNECT_WHATSAPP_BRIDGE_TOKEN"]) return { ok: false, status: 0, error: "ponte_nao_configurada" };
+    if (payload.type !== "text") return { ok: false, status: 400, error: "connect_nao_suporta_templates_meta" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const state = await supabaseAdmin.from("connect_whatsapp_state").select("enabled").single();
+    if (state.error || !state.data?.enabled) return { ok: false, status: 0, error: "ponte_desativada" };
+    const queued = await supabaseAdmin.from("connect_whatsapp_outbox").insert({ phone: to, body: payload.text.slice(0, 4096), notification_job_id: opts.notificationJobId ?? null }).select("id").single();
+    if (queued.error || !queued.data) return { ok: false, status: 0, error: "falha_ao_guardar_envio" };
+    return { ok: true, id: `connect:${queued.data.id}`, test: false, queued: true };
+  }
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const waKey = process.env["WHATSAPP_API_KEY"];
   if (!lovableKey || !waKey) return { ok: false, status: 0, error: "whatsapp_nao_conectado" };

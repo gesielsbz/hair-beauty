@@ -99,6 +99,34 @@
       "when": 1793913749388,
       "tag": "0013_staff_creation_authorized_ticket",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798585299421,
+      "tag": "0014_connect_whatsapp_dedicated_bridge",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798585483446,
+      "tag": "0015_connect_whatsapp_reminder_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798585639529,
+      "tag": "0016_connect_whatsapp_unknown_and_reminder_batch",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798585733940,
+      "tag": "0017_connect_whatsapp_atomic_message_reconcile",
+      "breakpoints": true
     }
   ]
 }
