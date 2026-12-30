@@ -1,4 +1,5 @@
 # Etapa atual autorizada: Connect WhatsApp em servidor dedicado
+- [x] Diagnosticar botão de QR bloqueado com ponte nunca conectada; mostrar erro ao solicitar, instruções e nova consulta sem alterar dados reais.
 - [x] Analisar contrato e limitações do repositório e preservar sua API local protegida.
 - [x] Guardar escolha do servidor dedicado e configurar chave compartilhada em formulário seguro.
 - [x] Adicionar ponte autenticada, filas duráveis e seleção explícita do serviço no painel.

@@ -122,14 +122,35 @@ function ConnectWhatsApp() {
         <CardContent className="space-y-5">
           {status.isError && (
             <p role="alert" className="text-sm text-destructive">
-              Não foi possível consultar a ponte. Atualize a página para tentar novamente.
+              Não foi possível consultar a ponte. Use Verificar conexão para tentar novamente.
             </p>
           )}
-          {!status.isLoading && !bridgeReady && (
-            <p role="alert" className="rounded-md bg-muted p-3 text-sm">
-              A ponte não está respondendo. Instale ou inicie a ponte no servidor antes de gerar um
-              código.
-            </p>
+          {status.data && !bridgeReady && (
+            <div role="status" className="space-y-2 rounded-md bg-muted p-3 text-sm">
+              <p className="font-medium">
+                {status.data.last_seen_at
+                  ? "A ponte do servidor está offline."
+                  : "A ponte ainda não se conectou à Agenda."}
+              </p>
+              <p>
+                O QR code é emitido pelo WhatsApp no servidor dedicado. Sem a ponte funcionando,
+                a Agenda não consegue recebê-lo. Ativar a integração não inicia o servidor.
+              </p>
+              <details open={start.isError}>
+                <summary className="cursor-pointer font-medium">Como liberar a geração do código</summary>
+                <ol className="mt-2 list-decimal space-y-1 pl-5">
+                  <li>Instale e inicie o Connect WhatsApp e a ponte da Agenda no servidor dedicado.</li>
+                  <li>Configure a ponte com o endereço da Agenda publicada e a mesma chave secreta da Agenda. Não compartilhe essa chave.</li>
+                  <li>Mantenha o Connect acessível apenas dentro do servidor; não abra a porta 3000 ao público.</li>
+                  <li>Use Verificar conexão. Quando a ponte estiver online, clique em Gerar QR code.</li>
+                </ol>
+              </details>
+            </div>
+          )}
+          {(!bridgeReady || status.isError) && (
+            <Button variant="outline" disabled={status.isFetching} onClick={() => void status.refetch()}>
+              {status.isFetching ? "Verificando conexão…" : "Verificar conexão"}
+            </Button>
           )}
           {connected ? (
             <div className="flex items-center gap-3 rounded-md bg-muted p-4" role="status">
@@ -207,6 +228,11 @@ function ConnectWhatsApp() {
                     {reason}
                   </p>
                 )}
+                {start.isError && !active && (
+                  <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+                    {start.error instanceof Error ? start.error.message : "Não foi possível solicitar o vínculo."}
+                  </p>
+                )}
                 {active ? (
                   <div className="flex flex-col items-center gap-4 rounded-lg border p-4 text-center">
                     {connection?.status === "waiting_qr" && connection.qr ? (
@@ -250,7 +276,7 @@ function ConnectWhatsApp() {
                         />
                       </div>
                     )}
-                    <Button type="submit" disabled={!bridgeReady || start.isPending}>
+                    <Button type="submit" disabled={status.isLoading || start.isPending}>
                       {start.isPending
                         ? "Solicitando…"
                         : method === "qr"
