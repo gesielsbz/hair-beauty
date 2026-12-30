@@ -30,3 +30,6 @@
 - [ ] Relatar resultado e aguardar aprovação antes da etapa 2.
 
 Fora desta etapa: regras de horários/cancelamento, processamento WhatsApp, lembretes e publicação.- [ ] Página pública de agendamento por profissional (modelo: pritweb link)
+
+## Novo pedido: usuário Elton
+- [ ] Criar conta Elton (eltons.souz@gmail.com) com perfil Administrador; bloqueado na senha — 123456789 recusada pelo backend por ser fácil de adivinhar.

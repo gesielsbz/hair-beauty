@@ -24,7 +24,10 @@ export async function provisionStaffAccount(admin: Client["auth"]["admin"], clie
     // The Auth trigger consumes the ticket on success; otherwise release it for retry.
     await client.rpc("cancel_staff_provisioning", { _token: ticket.data });
   }
-  if (created.error || !created.data.user) throw new Error(created.error?.message.includes("already") ? "E-mail já cadastrado." : "Não foi possível criar o usuário.");
+  if (created.error || !created.data.user) {
+    const raw = created.error?.message?.trim() ?? "";
+    throw new Error(raw.toLowerCase().includes("already") ? "E-mail já cadastrado." : raw || "Não foi possível criar o usuário.");
+  }
   const id = created.data.user.id;
   try {
     const { data, error } = await client.rpc("manage_staff_access", {

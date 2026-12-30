@@ -31,6 +31,12 @@ describe("authorized staff provisioning", () => {
     expect(f.rpc).toHaveBeenCalledWith("cancel_staff_provisioning", { _token: "one-use-ticket" });
     expect(f.deleteUser).not.toHaveBeenCalled();
   });
+  it("surfaces the provider's password rejection so the admin can choose another one", async () => {
+    const f = fixture();
+    f.createUser.mockResolvedValue({ data: { user: null }, error: { message: "Password is known to be weak and easy to guess, please choose a different one." } });
+    await expect(provisionStaffAccount(f.admin, f.client, input)).rejects.toThrow("weak and easy to guess");
+    expect(f.deleteUser).not.toHaveBeenCalled();
+  });
   it("removes only the newly created account if role linking fails", async () => {
     const f = fixture();
     f.rpc.mockReset().mockResolvedValueOnce({ data: "one-use-ticket", error: null }).mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ data: false, error: { message: "link refused" } });
