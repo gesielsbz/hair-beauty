@@ -127,6 +127,13 @@
       "when": 1798585733940,
       "tag": "0017_connect_whatsapp_atomic_message_reconcile",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798590776270,
+      "tag": "0018_connect_whatsapp_remote_linking",
+      "breakpoints": true
     }
   ]
 }

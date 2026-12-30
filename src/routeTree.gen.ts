@@ -26,6 +26,7 @@ import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authentic
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
+import { Route as AuthenticatedWhatsappConexaoRouteImport } from './routes/_authenticated/whatsapp-conexao'
 import { Route as AgendarIndexRouteImport } from './routes/agendar.index'
 import { Route as AgendarSlugRouteImport } from './routes/agendar.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -121,6 +122,12 @@ const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({
   path: '/whatsapp',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWhatsappConexaoRoute =
+  AuthenticatedWhatsappConexaoRouteImport.update({
+    id: '/whatsapp-conexao',
+    path: '/whatsapp-conexao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AgendarIndexRoute = AgendarIndexRouteImport.update({
   id: '/agendar/',
   path: '/agendar/',
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/servicos': typeof AuthenticatedServicosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/whatsapp-conexao': typeof AuthenticatedWhatsappConexaoRoute
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar/': typeof AgendarIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -202,6 +210,7 @@ export interface FileRoutesByTo {
   '/servicos': typeof AuthenticatedServicosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/whatsapp-conexao': typeof AuthenticatedWhatsappConexaoRoute
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar': typeof AgendarIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -229,6 +238,7 @@ export interface FileRoutesById {
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
+  '/_authenticated/whatsapp-conexao': typeof AuthenticatedWhatsappConexaoRoute
   '/agendar/$slug': typeof AgendarSlugRoute
   '/agendar/': typeof AgendarIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/usuarios'
     | '/whatsapp'
+    | '/whatsapp-conexao'
     | '/agendar/$slug'
     | '/agendar/'
     | '/.lovable/oauth/consent'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/usuarios'
     | '/whatsapp'
+    | '/whatsapp-conexao'
     | '/agendar/$slug'
     | '/agendar'
     | '/.lovable/oauth/consent'
@@ -307,6 +319,7 @@ export interface FileRouteTypes {
     | '/_authenticated/servicos'
     | '/_authenticated/usuarios'
     | '/_authenticated/whatsapp'
+    | '/_authenticated/whatsapp-conexao'
     | '/agendar/$slug'
     | '/agendar/'
     | '/.lovable/oauth/consent'
@@ -454,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/whatsapp-conexao': {
+      id: '/_authenticated/whatsapp-conexao'
+      path: '/whatsapp-conexao'
+      fullPath: '/whatsapp-conexao'
+      preLoaderRoute: typeof AuthenticatedWhatsappConexaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/agendar/': {
       id: '/agendar/'
       path: '/agendar'
@@ -517,6 +537,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
   AuthenticatedWhatsappRoute: typeof AuthenticatedWhatsappRoute
+  AuthenticatedWhatsappConexaoRoute: typeof AuthenticatedWhatsappConexaoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -530,6 +551,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
   AuthenticatedWhatsappRoute: AuthenticatedWhatsappRoute,
+  AuthenticatedWhatsappConexaoRoute: AuthenticatedWhatsappConexaoRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

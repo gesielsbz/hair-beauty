@@ -328,22 +328,28 @@ export type Database = {
       }
       connect_whatsapp_state: {
         Row: {
+          connection_snapshot: Json | null
           connection_status: string
           enabled: boolean
           last_seen_at: string | null
+          link_request: Json | null
           singleton: boolean
         }
         ComputedFields: never
         Insert: {
+          connection_snapshot?: Json | null
           connection_status?: string
           enabled?: boolean
           last_seen_at?: string | null
+          link_request?: Json | null
           singleton?: boolean
         }
         Update: {
+          connection_snapshot?: Json | null
           connection_status?: string
           enabled?: boolean
           last_seen_at?: string | null
+          link_request?: Json | null
           singleton?: boolean
         }
         Relationships: []
@@ -952,6 +958,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_connect_whatsapp_link: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       claim_connect_whatsapp_send: {
         Args: Record<PropertyKey, never>

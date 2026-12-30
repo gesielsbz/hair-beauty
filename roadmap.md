@@ -3,6 +3,9 @@
 - [x] Guardar escolha do servidor dedicado e configurar chave compartilhada em formulário seguro.
 - [x] Adicionar ponte autenticada, filas duráveis e seleção explícita do serviço no painel.
 - [x] Preparar ponte Node.js e instruções de instalação no servidor dedicado.
+- [x] Preparar guia passo a passo de instalação, proteção e diagnóstico da ponte no servidor dedicado.
+- [x] Criar tela administrativa de vínculo por QR code ou número do celular, com cancelamento e estado de conexão.
+- [x] Testar contrato, chamadas locais e tela desktop/celular sem enviar mensagens reais.
 - [x] Testar autenticação, painel desktop/celular, recebimento duplicado, fila e modo de teste sem WhatsApp real; recibo antecipado, ordem e resultado desconhecido validados no PostgreSQL com registros temporários.
 - [ ] Instalar no servidor do usuário, vincular o número e republicar; depende do acesso ao servidor e ação do usuário.
 - [ ] Comprovar mensagem, agendamento e lembrete reais; depende da implantação e autorização para teste real.
